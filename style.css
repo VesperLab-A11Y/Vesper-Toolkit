@@ -95,11 +95,11 @@ pre code{ background:none; border:0; padding:0; }
 /* ---- Cartes dépliantes (installation, aide du scan ciblé) ---- */
 .tk-details{ border:1px solid var(--border-default); border-radius:var(--radius-lg); background:var(--surface-card); margin-bottom:var(--space-9); }
 .tk-details--inner{ margin:var(--space-6) 0 0; background:var(--surface-raised); margin-bottom:0; }
-.tk-details summary{ cursor:pointer; list-style:none; display:flex; align-items:center; justify-content:space-between; gap:var(--space-4); min-height:var(--min-hit); padding:var(--space-5) var(--space-7); font-family:var(--font-display); font-size:var(--font-size-body-sm); font-weight:600; }
-.tk-details summary::-webkit-details-marker{ display:none; }
+.tk-disc-btn{ appearance:none; width:100%; background:transparent; border:0; color:inherit; text-align:left; cursor:pointer; display:flex; align-items:center; justify-content:space-between; gap:var(--space-4); min-height:var(--min-hit); padding:var(--space-5) var(--space-7); font-family:var(--font-display); font-size:var(--font-size-body-sm); font-weight:600; border-radius:var(--radius-lg); }
 .tk-chev{ flex:none; transition:transform .15s ease; }
-.tk-details[open] > summary .tk-chev{ transform:rotate(180deg); }
+.tk-disc-btn[aria-expanded="true"] .tk-chev{ transform:rotate(180deg); }
 @media (prefers-reduced-motion:reduce){ .tk-chev{ transition:none; } }
+.tk-details__body[hidden]{ display:none; }
 .tk-details__body{ padding:var(--space-5) var(--space-7) var(--space-8); border-top:1px solid var(--border-default); color:var(--text-secondary); font-size:var(--font-size-ui-body-sm); }
 .tk-details__body p{ margin:var(--space-3) 0; }
 .tk-details__body strong{ color:var(--text-body); }

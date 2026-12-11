@@ -37,6 +37,16 @@
   // La pastille de langue de l'en-tête : on change la langue sans recharger la page.
   document.addEventListener('vesper-nav:lang', function (e) { e.preventDefault(); setLang(e.detail.lang); });
 
+  // ---- Aides dépliables : bouton + aria-expanded (l'état est annoncé à chaque ouverture ou fermeture)
+  Array.prototype.forEach.call(document.querySelectorAll('.tk-disc-btn'), function (btn) {
+    var panel = document.getElementById(btn.getAttribute('aria-controls'));
+    btn.addEventListener('click', function () {
+      var open = btn.getAttribute('aria-expanded') !== 'true';
+      btn.setAttribute('aria-expanded', String(open));
+      panel.hidden = !open;
+    });
+  });
+
   // ---- Boutons « Copier le code » : on lit le href du lien voisin (source unique, injectée par le script de build)
   function fallbackCopy(text) {
     try {

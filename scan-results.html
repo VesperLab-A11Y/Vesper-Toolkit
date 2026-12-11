@@ -1,830 +1,99 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Axe-core Scan Viewer</title>
-<link rel="icon" href="assets/viewer-favicon-16.svg" sizes="16x16" type="image/svg+xml">
-<link rel="icon" href="assets/viewer-favicon.svg" sizes="any" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<style>
-
-  /* ── design system Vesper Lab ── */
-  @import url('https://fonts.googleapis.com/css2?family=Noto+Serif:ital,wght@0,400;0,600;0,700;1,400&family=Noto+Sans:wght@400;500;600;700&family=Noto+Sans+Mono:wght@400;500&display=swap');
-
-/* ---- Typographie (tokens/typography.css) ---- */
-:root{
-  --font-display:'Noto Serif',Georgia,'Times New Roman',serif;
-  --font-body:'Noto Sans',Arial,Helvetica,sans-serif;
-  --font-mono:'Noto Sans Mono','Courier New',monospace;
-
-  --font-size-display:44px;
-  --font-size-h1:32px;
-  --font-size-h2:24px;
-  --font-size-h3:19px;
-  --font-size-lead:19px;
-  --font-size-body:17px;
-  --font-size-body-sm:15px;
-  --font-size-caption:13px;
-
-  --font-size-ui-title:24px;
-  --font-size-ui-h2:19px;
-  --font-size-ui-h3:15px;
-  --font-size-ui-body:15px;
-  --font-size-ui-body-sm:14px;
-  --font-size-ui-caption:13px;
-
-  --font-size-eyebrow:17px;
-
-  --leading-tight:1.18;
-  --leading-heading:1.25;
-  --leading-body:1.65;
-
-  --tracking-display:0.005em;
-  --tracking-eyebrow:0.12em;
-  --tracking-wordmark:0.04em;
-}
-
-/* ---- Espacements (tokens/spacing.css) ---- */
-:root{
-  --space-1:4px;
-  --space-2:6px;
-  --space-3:8px;
-  --space-4:10px;
-  --space-5:12px;
-  --space-6:16px;
-  --space-7:18px;
-  --space-8:24px;
-  --space-9:28px;
-  --space-10:32px;
-
-  --radius-sm:6px;
-  --radius-md:8px;
-  --radius-lg:10px;
-  --radius-pill:20px;
-
-  --shadow-card:0 1px 4px rgba(0,0,0,0.24);
-  --shadow-popover:0 8px 24px rgba(0,0,0,0.4);
-
-  --min-hit:44px;
-}
-
-/* ---- Couleurs (tokens/colors.css) ---- */
-:root{
-  /* Neutres : noir à reflet fonte et bois foncé (oklch, teinte 150) */
-  --ink-975:oklch(0.11 0.006 150);
-  --ink-950:oklch(0.145 0.008 150);
-  --ink-900:oklch(0.195 0.01 150);
-  --ink-800:oklch(0.235 0.012 150);
-  --ink-700:oklch(0.30 0.014 150);
-  --cream-100:oklch(0.93 0.018 85);
-  --cream-300:oklch(0.85 0.018 85);
-  --cream-500:oklch(0.72 0.02 85);
-  --cream-700:oklch(0.66 0.02 85);
-  --hairline:rgba(233,223,200,0.14);
-  --hairline-strong:rgba(233,223,200,0.18);
-
-  /* Accent unique : sauge séchée (teinte 128) */
-  --sage-300:oklch(0.89 0.05 128);
-  --sage-500:oklch(0.83 0.055 128);
-  --sage-700:oklch(0.66 0.055 128);
-  --sage-900:oklch(0.44 0.05 128);
-  --sage-on:oklch(0.145 0.008 150);
-
-  /* Palette de soutien */
-  --paper-100:#F7F1E9;
-  --stone-500:#BDB6AE;
-  --coral-300:#F0A9A2;
-  --coral-700:#A05C57;
-  --void-950:#0E0F0D;
-  --olive-900:#272E24;
-
-  /* Alias sémantiques */
-  --surface-page:var(--ink-975);
-  --surface-app:var(--ink-950);
-  --surface-card:var(--ink-900);
-  --surface-input:var(--ink-800);
-  --surface-raised:var(--ink-700);
-  --surface-accent-deep:var(--sage-900);
-  --text-body:var(--cream-100);
-  --text-secondary:var(--cream-300);
-  --text-muted:var(--cream-500);
-  --text-faint:var(--cream-700);
-  --text-on-accent-deep:var(--cream-100);
-  --border-default:var(--hairline);
-  --border-strong:var(--hairline-strong);
-  --accent:var(--sage-500);
-  --accent-hover:var(--sage-300);
-  --accent-quiet:var(--sage-700);
-  --accent-on:var(--sage-on);
-  --focus-ring:var(--sage-500);
-  --link:var(--sage-500);
-  --link-hover:var(--sage-300);
-  --danger:var(--coral-700);
-  --success:var(--sage-700);
-}
-
-
-  html { scroll-behavior: smooth; }
-  body { margin: 0; background: var(--surface-page); }
-  * { box-sizing: border-box; }
-  :focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 3px; border-radius: 3px; }
-  summary::-webkit-details-marker { display: none; }
-  @media print {
-    body { background: #fff; }
-    .vl-screen-only { display: none !important; }
-    .vl-page { background: #fff !important; color: #000 !important; }
-    .vl-card, .vl-node { background: #fff !important; border-color: #999 !important; color: #000 !important; break-inside: avoid; }
-    .vl-card *, .vl-node * { color: #000 !important; }
-    a { color: #000 !important; text-decoration: underline; }
-    * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
-  }
-</style>
+<link rel="icon" href="assets/viewer-favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/tokens.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="viewer.css">
+<link rel="stylesheet" href="assets/vesper-nav/vesper-nav.css">
+<script src="assets/vesper-nav/vesper-nav.js" defer></script>
+<script src="assets/logo.b64.js" defer></script>
+<script src="viewer.js" defer></script>
 </head>
 <body>
-<div class="vl-page" style="min-height:100vh;background:var(--surface-page);color:var(--text-body);font-family:var(--font-body);line-height:1.55;padding-bottom:56px">
-  <a href="#json-input" class="vl-screen-only" style="position:absolute;left:8px;top:-60px;z-index:300;background:var(--accent);color:var(--surface-page);padding:10px 16px;border-radius:0 0 8px 8px;font-weight:700;text-decoration:none;transition:top .15s ease" onfocus="this.style.top='0'" onblur="this.style.top='-60px'">Skip to the input field</a>
-
-  <header style="max-width:1000px;margin:0 auto;padding:40px 20px 12px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:14px">
-    <div id="langSwitch" role="group" aria-label="Interface language / Langue de l'interface" style="display:flex;gap:4px;align-self:flex-end">
-      <button type="button" id="langEn" aria-pressed="true" style="appearance:none;cursor:pointer;background:color-mix(in srgb, var(--link) 18%, transparent);border:1px solid var(--link);color:var(--link);border-radius:999px;padding:3px 10px;font-size:11px;font-weight:700;letter-spacing:.04em;min-height:26px">EN</button>
-      <button type="button" id="langFr" aria-pressed="false" style="appearance:none;cursor:pointer;background:transparent;border:1px solid var(--border-strong);color:var(--text-muted);border-radius:999px;padding:3px 10px;font-size:11px;font-weight:700;letter-spacing:.04em;min-height:26px">FR</button>
-    </div>
-    <a href="https://vesperlab.dev/" target="_blank" rel="noopener" aria-label="Vesper Lab, visit the website (new tab)" style="display:inline-flex;border-radius:10px">
-      <img src="assets/viewer-logo.svg" alt="" width="96" style="width:96px;height:auto;display:block">
-    </a>
-    <h1 id="pageTitle" style="font-family:var(--font-display);font-size:2rem;font-weight:600;letter-spacing:.01em;margin:0">Axe-core Scan Viewer</h1>
-    <p id="pageSubtitle" style="color:var(--text-muted);font-size:.95rem;max-width:660px;margin:0;text-wrap:pretty">Turns a raw axe-core scan into a readable report. Criterias grouped by severity, with the failing selector, the rule documentation, and accessible Word, Excel and print exports. Built on axe-core, the open-source engine by Deque Systems.</p>
-  </header>
-
-  <main style="max-width:1000px;margin:26px auto 0;padding:0 20px">
-    <div id="calloutBox" class="vl-screen-only" style="background:var(--surface-card);border:1px solid var(--border-default);border-left:4px solid var(--accent);border-radius:10px;padding:14px 16px;font-size:.88rem;color:var(--text-muted);margin:0 0 26px">
-      <strong style="color:var(--text-body)">You need a scan first.</strong> The <em>🦇 AC Scan</em> and <em>🦇 AC Targeted Scan</em> bookmarklets produce a JSON in your terminal and copy it straight to your clipboard. Paste it in the field to see the results. You can install the bookmarklets from the <a href="index.html" style="color:var(--coral-300)">Vesper Toolkit</a>, which also holds the install instructions and the targeted scan guide.
-    </div>
-
-    <section class="vl-screen-only" style="margin:0 0 8px">
-      <h2 id="usageH2" style="font-family:var(--font-display);font-size:.85rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--accent);margin:0 0 6px">Usage</h2>
-      <p id="usageHint" style="font-size:.88rem;color:var(--text-muted);margin:0 0 16px;max-width:680px">Paste the output of <code style="font-family:var(--font-mono);font-size:.85em;background:var(--surface-page);border:1px solid var(--border-default);border-radius:4px;padding:1px 6px">axe.run()</code> below. Press Enter to render the results, Shift+Enter for a line break inside the field.</p>
-      <label id="jsonLabel" for="json-input" style="display:block;font-size:.82rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px">axe-core JSON</label>
-      <textarea id="json-input" aria-describedby="usageHint" placeholder='{ "violations": [...], "passes": [...] }' style="width:100%;min-height:160px;font-family:var(--font-mono);font-size:.82rem;padding:12px;border:1px solid var(--border-strong);border-radius:10px;background:var(--surface-card);color:var(--text-body);resize:vertical"></textarea>
-
-      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px">
-        <button type="button" id="btnRender" style="font:700 .85rem/1 var(--font-body);padding:11px 18px;border-radius:8px;border:1px solid var(--accent);background:var(--accent);color:var(--surface-page);cursor:pointer;display:inline-flex;align-items:center;gap:8px">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 4v7a4 4 0 0 1-4 4H4"></path><path d="M9 10 4 15l5 5"></path></svg>
-          <span id="btnRenderLabel">Render results</span>
-        </button>
-        <button type="button" id="btnClear" style="font:700 .85rem/1 var(--font-body);padding:11px 18px;border-radius:8px;border:1px solid var(--border-strong);background:transparent;color:var(--coral-300);cursor:pointer">Clear</button>
-        <button type="button" id="btnPrint" style="display:none;font:700 .85rem/1 var(--font-body);padding:11px 18px;border-radius:8px;border:1px solid var(--border-strong);background:transparent;color:var(--coral-300);cursor:pointer">Print / PDF</button>
-        <button type="button" id="btnExcel" style="display:none;font:700 .85rem/1 var(--font-body);padding:11px 18px;border-radius:8px;border:1px solid var(--border-strong);background:transparent;color:var(--coral-300);cursor:pointer">Export to Excel</button>
-        <button type="button" id="btnWord" style="display:none;font:700 .85rem/1 var(--font-body);padding:11px 18px;border-radius:8px;border:1px solid var(--border-strong);background:transparent;color:var(--coral-300);cursor:pointer">Export to Word</button>
-      </div>
-
-      <div id="errorMsg" role="alert" style="color:var(--coral-300);font-size:.85rem;font-weight:600;margin-top:12px"></div>
-      <div id="statusMsg" role="status" style="color:#E5BE7D;font-size:.85rem;font-weight:600;margin-top:8px"></div>
-    </section>
-
-    <details id="exportHelp" class="vl-screen-only" style="display:none;border:1px solid var(--border-default);border-radius:10px;margin-top:18px;background:var(--surface-raised)">
-      <summary id="exportHelpSummary" style="cursor:pointer;padding:13px 16px;font-size:.86rem;font-weight:700;list-style:none;display:flex;align-items:center;gap:8px">How do I get these results into an accessible document?</summary>
-      <div id="exportHelpBody" style="padding:12px 16px 16px;font-size:.87rem;color:var(--text-muted);border-top:1px solid var(--border-default)">
-        <p style="margin:8px 0"><strong style="color:var(--text-body)">PDF (via Print), a warning.</strong> Browser printing produces an <em>untagged</em> PDF: no heading structure, no table semantics, no reading order. A screen reader sees a flat text stream at best. Fine for a visual preview or an archive, not for a document that has to be accessible itself.</p>
-        <p style="margin:8px 0">Acrobat Pro can auto-tag (<em>Accessibility &rsaquo; Autotag Document</em>), but the result is approximate: reading order often wrong, tables badly reconstructed, headings not hierarchical. It always needs a full manual pass, so avoid it as a default.</p>
-        <p style="margin:8px 0"><strong style="color:var(--text-body)">Word (.docx), the accessible option.</strong> The export generates a genuinely structured document: native heading styles (Heading&nbsp;1, Heading&nbsp;2), a table with a marked, repeating header row, a declared document language, live links, alt text on images. To keep it accessible:</p>
-        <ul style="padding-left:22px;margin:8px 0">
-          <li style="margin-bottom:7px">Don't replace structure with formatting: never swap a heading style for enlarged bold text</li>
-          <li style="margin-bottom:7px">If you add rows, stay inside the existing table rather than starting a new one without a header</li>
-          <li style="margin-bottom:7px">Run the built-in <em>Accessibility Checker</em> (<em>Review &rsaquo; Check Accessibility</em>) before you share the file</li>
-          <li style="margin-bottom:7px">For an accessible PDF: export from Word via <em>File &rsaquo; Save As &rsaquo; PDF</em> with <strong style="color:var(--text-body)">&ldquo;Document structure tags for accessibility&rdquo;</strong> checked, never through browser printing</li>
+<div class="skip-links"><a href="#json-input" data-i18n="skip">Skip to the field</a></div>
+<!-- vesper-nav:start — en-tête partagé, GÉNÉRÉ par ~/Desktop/vesper-nav. Ne pas modifier ici. -->
+<header class="vl-header" id="vl-header" data-vl-theme-key="vl-theme">
+  <div class="vl-header__inner">
+    <a class="vl-logo" href="https://vesperlab.dev/" aria-label="Vesper Lab, retour au site"><svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1006 974">
+  <path fill="currentColor" fill-rule="nonzero" d="m161.9749,1.73186c1.7,4 4.1,14.1 7.4,31.3c2.1,11 3.1,36.4 2.1,52.7c-1,15.1 -1.5,18.7 -4.5,33.3c-0.8,3.6 -1.9,9.2 -2.5,12.5s-1.4,6.7 -1.8,7.5c-0.3,0.8 -1.1,4 -1.8,7s-1.9,7.9 -2.8,10.7c-0.9,2.9 -2.2,7.4 -3,10c-2.2,7.2 -4.5,13.6 -5.6,15.5c-0.6,1 -1,2.3 -1,2.9s-0.7,2.7 -1.6,4.7c-5.3,11.7 -8.7,19.1 -10.4,22.2c-1,1.9 -3.4,6.4 -5.3,10c-20.3,38.7 -50.7,73.9 -89.7,104c-2.5,1.9 -8.7,7.5 -13.8,12.5c-5.2,4.9 -13,11.5 -17.5,14.6c-4.9,3.3 -8.3,6.4 -8.5,7.6c-0.3,2 7.7,10.6 13.1,14.2c8.6,5.6 38.5,36.3 51,52.2c12.8,16.4 14.5,18.8 21.1,29.4c3.8,6 7.6,12.1 8.5,13.5s3,5.2 4.7,8.5l3.2,5.9l23.3,-0.3c12.9,-0.1 23.6,-0.4 23.8,-0.7c0.7,-0.7 -8.8,-19.9 -14.4,-28.9c-1.3,-2.2 -3.1,-5.2 -3.9,-6.6c-1.3,-2.2 -6.9,-10.3 -15.4,-22.2c-7.8,-11 -29.5,-33.9 -42.7,-45.3c-8.3,-7.2 -25,-20.1 -26.8,-20.7c-2.2,-0.7 1.3,-5.5 6.2,-8.6c2.5,-1.5 8.4,-6.1 13.1,-10.1c8.4,-7.1 34.7,-32.6 38.4,-37.2c1.1,-1.2 4,-4.8 6.6,-7.8c6.9,-8.2 19.6,-25.8 23.4,-32.6c0.9,-1.6 2.7,-4.7 4.1,-6.9c4.6,-7.5 15.3,-29 18.9,-38c2,-5 4.1,-9.9 4.6,-11s1.4,-3.8 1.9,-6c1.5,-6.1 3.5,-11.5 4.3,-11.5c1.1,0 3.9,10.9 5.5,21c1.4,9.6 3.3,21.8 5.3,34.5c0.6,3.8 1.5,7.9 2,9s1.2,4 1.6,6.5c0.3,2.4 1,5.1 1.5,6c0.4,0.8 1.8,4.9 3,9c1.3,4.1 2.6,7.9 2.9,8.5c0.4,0.5 2.4,4.1 4.5,8c17.3,32 49.6,68.1 74.3,83c0.9,0.6 3.7,2.4 6.2,4c13,8.4 47,22.5 54.3,22.5c1.3,0 2.7,0.4 3.3,0.9c0.5,0.5 4.3,1.4 8.4,2.1c4.1,0.6 9.8,1.5 12.5,2c11.3,1.9 48.5,0.9 69.9,-1.9c7.4,-0.9 12,-3.9 10.1,-6.4c-7.6,-10.1 -12,-19.6 -13.1,-27.9c-0.7,-5 0.3,-15.8 1.4,-15.7c0.4,0 2.7,2.4 5.1,5.2c15.4,18.2 50,49.8 58.8,53.7c1.2,0.5 4,2.1 6.2,3.5s4.7,2.5 5.5,2.5c1.7,0 16.4,-8.8 22.1,-13.3c12,-9.4 40.9,-37.1 48.7,-46.7c5.1,-6.3 6.2,-4.9 5.6,7.7c-0.2,5.4 -0.9,10.7 -1.5,11.8s-2.4,4.6 -3.9,7.7c-1.5,3.2 -3.7,6.7 -5,7.9c-3,2.8 -3.1,6.5 -0.2,8c7,3.8 60.9,6.5 77.3,3.9c16.2,-2.5 29.5,-5.3 32.5,-6.9c0.9,-0.5 3.1,-1.2 5,-1.6s4,-1.1 4.5,-1.5c0.6,-0.4 2.4,-1 4,-1.4c4,-0.9 29.1,-13.2 33.2,-16.2c1.7,-1.3 3.4,-2.4 3.7,-2.4c1.9,0 21.7,-15.4 31.5,-24.5c4.2,-3.9 21,-23.4 26.2,-30.5c4.2,-5.7 11.9,-17.1 11.9,-17.6c0,-0.3 1.1,-2 2.4,-3.7c5.6,-7.6 14.3,-27.8 16.1,-37.7c0.3,-1.9 1,-4.4 1.5,-5.5s1.3,-4.9 1.9,-8.5s1.9,-11.9 3,-18.5s2.5,-16.1 3.2,-21c0.6,-5 1.4,-9.5 1.9,-10c0.4,-0.6 1.1,-2.9 1.5,-5.2c0.6,-4 2.5,-7 2.5,-4.1c0,0.7 0.6,2.5 1.4,3.9c0.7,1.4 1.6,4.3 2,6.5c0.5,2.1 1.1,4.3 1.5,4.9c0.4,0.5 1.8,3.9 3.1,7.5c2.2,6.4 17.1,37.2 21.3,44c13.5,22.3 30.4,44.4 42,55c3.3,3 11,10.4 17.1,16.4c13.5,13.2 28.1,25.3 32.9,27.2c2,0.7 2.3,3 0.5,3.7c-3,1.1 -22.2,16.2 -32.2,25.2c-10.3,9.4 -32,32.4 -36.8,39.2c-1.3,1.8 -4.5,6.5 -7.3,10.3c-12.9,18.2 -29.6,48.6 -27.2,49.6c0.7,0.2 11.6,0.3 24.2,0.2l22.9,-0.3l1.6,-3c0.8,-1.6 3.2,-5.7 5.3,-9.2c2,-3.5 3.7,-6.5 3.7,-6.8c0,-1.2 18.5,-27.8 24,-34.5c3.4,-4.1 7.8,-9.8 10,-12.5c5,-6.5 34.8,-35.7 47.3,-46.3c5.3,-4.5 9.7,-8.8 9.7,-9.5c0,-2.1 -1.3,-3.2 -10,-9.2c-4.7,-3.2 -12.8,-9.9 -18,-14.9s-14,-12.7 -19.4,-17.1c-32.2,-26 -56.2,-53.4 -77.4,-88.5c-2.9,-4.9 -19.2,-37.3 -19.2,-38.3c0,-0.8 -3.4,-9 -4.9,-11.7c-0.5,-0.9 -1.2,-3.1 -1.6,-5s-1.1,-4.1 -1.5,-5c-1.2,-2.2 -6,-18.8 -8.6,-29.5c-2.6,-10.5 -6.9,-31 -8.6,-40.5c-1.5,-8.6 -1.5,-55.5 0,-64c1.1,-6 2.1,-10.9 5.2,-26c0.6,-3 1.6,-5.9 2.1,-6.5c1.4,-1.4 1.1,-5.5 -0.5,-5.5c-3.6,0 -26.6,38.8 -26.6,44.8c0,0.5 -0.9,3.1 -2.1,5.8c-3.9,9.1 -4.6,10.9 -5.7,13.9c-1.2,3.2 -2.7,10.4 -4.3,20c-0.5,3.3 -1.4,8 -2,10.5c-0.5,2.6 -1,25.2 -1,54c-0.2,70 -0.9,78.6 -9.9,111.5c-1.2,4.4 -2.6,10 -3.1,12.5c-1.4,6.4 -6,15.2 -13.5,25.5c-3.6,5 -7.7,10.8 -9.1,13c-3.3,5 -25.6,27.1 -31.4,31c-2.4,1.7 -7.5,5.3 -11.4,8.1c-3.8,2.8 -9,5.9 -11.5,7c-10.3,4.7 -12.1,5.4 -13.1,5.4c-0.6,0 -2.5,0.7 -4.2,1.5c-1.8,0.8 -5.2,1.9 -7.7,2.5c-22.3,5.6 -36.3,7.9 -53,8.8c-13.6,0.8 -18.7,0.3 -18.1,-1.8c2.3,-9 3.4,-14.9 4.2,-22c0.5,-4.7 1.4,-10.4 1.9,-12.8c1.3,-5.4 1.3,-14 0,-21.1c-0.5,-3.1 -1.4,-9 -1.9,-13.1c-1.3,-10.2 -3.4,-18.9 -7.1,-29.3c-3,-8.1 -3.4,-8.7 -6,-8.7c-3,0 -4.3,1.6 -12,15c-5.1,8.8 -17.5,26.8 -24.2,35c-2.7,3.2 -4.8,6.1 -4.8,6.5c0,0.3 -1.8,3 -4,5.8c-2.2,2.9 -6.8,8.7 -10.1,13c-10.2,13.2 -25.7,27.2 -37.1,33.6l-5.6,3.2l-4.1,-2.3c-13.5,-7.6 -31.2,-24.3 -43.1,-40.7c-4.1,-5.6 -9.5,-12.9 -12,-16.1c-2.5,-3.3 -6.7,-9 -9.4,-12.7s-6.1,-8.4 -7.6,-10.3c-3.5,-4.7 -13,-20.5 -13,-21.7c0,-0.5 -1.8,-2.9 -3.9,-5.2c-3.6,-3.8 -4.1,-4.1 -6,-2.9c-1.2,0.7 -2.1,1.7 -2.1,2.1c0,0.5 -0.6,2.3 -1.4,4c-3.1,7 -6.9,21.5 -8.6,32.7c-1.1,7.2 -1.1,39.1 0,45.5c0.4,2.7 1.5,8.6 2.4,13l1.7,8l-2.3,2c-2.2,1.9 -3.3,2 -13.8,1.4c-11,-0.6 -24.4,-2.1 -34,-3.9c-9.3,-1.8 -25.5,-6.2 -26.6,-7.3c-0.4,-0.4 -1.4,-0.7 -2.2,-0.7s-2.8,-0.6 -4.5,-1.4c-1.8,-0.8 -5.9,-2.4 -9.2,-3.7c-6.1,-2.4 -7.5,-3.2 -23,-14.6c-11.2,-8.1 -26.9,-23.4 -34.2,-33.1c-18.7,-25 -26.2,-39.6 -29.3,-57.2c-0.5,-3 -1.9,-10.5 -3,-16.5c-2,-10.2 -2.2,-15.9 -2.8,-77.5c-0.4,-36.6 -1.1,-67.1 -1.5,-67.7c-0.4,-0.7 -1.4,-4.8 -2.2,-9c-2,-11.6 -3.4,-17.6 -4.4,-19.8c-2.9,-6.3 -8.1,-19.4 -8.1,-20.4c0,-2 -7.1,-16.3 -12.8,-25.6c-4.7,-7.8 -6.8,-10.8 -11.3,-16.3c-1.6,-1.9 -4.3,-1.5 -3.4,0.5m91,497.4c-3.6,0.5 -9,2.4 -13.5,4.6c-8.8,4.5 -13.4,9.9 -16.8,19.6l-2.1,6.2l0.2,-14.3l0.2,-14.2l-58.5,-0.2c-52.7,-0.2 -58.5,-0.1 -58.8,1.4c-0.2,1.1 0.8,1.8 3.5,2.3c10,1.8 12.7,5.5 12.1,16.3c-0.5,6.9 -2.1,11.9 -14.9,46.4c-7.9,21.4 -14.7,38.8 -15.1,38.8c-1,0 -2.1,-2.7 -12,-28c-26.8,-68.9 -25.8,-65.9 -23.3,-69.6c0.8,-1.3 3.3,-2.8 5.7,-3.5c7.3,-1.9 7.2,-1.9 6.1,-3c-0.6,-0.6 -11.2,-1 -26.9,-1c-28,0 -30.3,0.4 -22.6,4.8c4.7,2.6 7.2,7.1 15.2,27.3c3.3,8.5 6.5,16.4 7,17.5s7.7,19.1 16,40s15.8,39.7 16.7,41.7c1.5,3.7 1.8,3.8 6.5,3.8c6,0 3,6.6 28.9,-63c11,-29.4 21.2,-55.5 22.7,-58c3.5,-5.7 5.9,-6.3 6.7,-1.8c0.3,1.8 0.5,28 0.3,58.1l-0.3,54.9l-2.6,2.2c-1.5,1.3 -4.5,2.6 -6.8,3c-3,0.5 -4.1,1.1 -4.1,2.4c0,1.7 2.3,1.8 41.8,1.5c22.9,-0.2 43.1,-0.5 44.7,-0.8c3.5,-0.6 10.8,-7.5 12.4,-11.8c1.4,-3.6 2.4,-3.4 5.5,1.3c2,3 4.5,4.9 10.8,7.9c11.1,5.4 17,6.5 29.8,5.8c21.7,-1.2 33.6,-7.8 40.1,-22.2c3.4,-7.6 3.3,-21 -0.3,-28.7c-4.7,-10.1 -11.4,-16.1 -37.8,-33.7c-19.6,-13.1 -23.5,-17.7 -24.6,-28.8c-0.5,-5.1 -0.2,-6.5 2.3,-11.2c3.9,-7.4 9.9,-10.6 19.8,-10.5c5,0.1 8.1,0.7 11,2.2c8.6,4.4 15.8,14.8 18.5,26.7c2.1,8.8 2.5,10 4,10c1.2,0 1.6,-3.2 2.3,-18c0.4,-9.9 1.2,-18.4 1.7,-18.9c1.4,-1.4 8.6,2.2 10.1,5.2c1.1,2 1.4,13.1 1.4,58.7c0,64 0.6,59.9 -8.6,62.5c-3.2,1 -5.4,2.2 -5.4,3c0,2 59.5,2.2 60.3,0.1c0.7,-1.8 -1.7,-3.1 -6.1,-3.1c-2.1,0 -5.3,-0.7 -7.3,-1.5c-5.7,-2.4 -6.4,-5.4 -6.4,-28.3l0,-19.9l13.8,-0.6c15.2,-0.7 22.4,-2.3 31,-6.6c10.2,-5.2 16.6,-13.3 20.2,-25.3l1.9,-6.3l-0.2,41.8l-0.2,41.9l-2.6,2.2c-1.5,1.3 -4.5,2.6 -6.8,3c-2.2,0.3 -4.1,1.1 -4.1,1.6l0,1.6c0,0.4 33.6,0.7 74.7,0.7c63.5,0.1 74.8,-0.1 74.8,-1.3c0,-0.8 -2.2,-2 -5.4,-3c-8.6,-2.5 -8.5,-2.2 -8.9,-32.7l-0.3,-26.3l9.8,0c5.8,0 10.8,0.5 12.3,1.3c5.7,2.9 9,11.3 13.5,35c3.8,19.9 6.2,24.6 14.7,28.2c4.7,1.9 14.9,1.9 21.4,0c6.3,-1.8 13,-7.4 12.1,-9.9c-0.6,-1.6 -1,-1.5 -3.8,0.8c-3.3,2.8 -5.9,3.2 -9,1.6c-2.7,-1.5 -4.5,-5.4 -6.9,-15.6c-6,-25.8 -6.2,-26.3 -11,-31.8c-4,-4.5 -10.9,-8.2 -17.3,-9.1c-6,-0.9 -6.7,-2.1 -1.9,-3c12.1,-2.3 25.2,-12 29.9,-22.3c3.4,-7.3 3.5,-19.2 0.2,-25.9c-4.8,-10 -14,-15.9 -28.9,-18.7c-7.3,-1.4 -19.3,-1.6 -89,-1.7c-68.6,0 -80.5,0.2 -80.8,1.4c-0.2,1 1,1.6 3.7,2.1c2.2,0.3 5.3,1.7 6.8,3c2.8,2.4 2.8,2.6 3,14.8c0.1,8 -0.1,11.2 -0.6,9.1c-2.9,-11.5 -12.2,-22.1 -22.7,-26c-9.8,-3.6 -18.4,-4.3 -53.2,-4.6l-33.2,-0.2l-1.1,3.2c-1.5,4.8 -3.5,4.8 -11.9,0.4c-5.5,-2.9 -9.7,-4.2 -15.4,-5c-8.6,-1.2 -9.5,-1.2 -18.1,0m110.8,6.3c6.7,2 10.3,5 13.2,11.1c5,10.7 5.5,34 0.9,45c-4.6,11.1 -10.5,14.7 -25.1,15.3l-10.3,0.4l0,-31.9c0,-34.3 0.4,-37.3 4.9,-39.8c3.3,-1.8 10.5,-1.9 16.4,-0.1m189.8,0.1c9.4,3.4 14.8,12.3 15.7,26.1c1,16.9 -3.3,28 -12.9,32.8c-4.7,2.3 -6.5,2.6 -15.6,2.6l-10.3,0l0,-25.6c0,-29.5 0.7,-33.9 5.4,-36c4.2,-1.8 12.4,-1.7 17.7,0.1m-356.6,0.6c9.4,2.4 16.1,11.6 18.5,25.6c1.3,6.9 1.5,7.3 4,7.3c2.3,0 2.8,0.6 4.3,5.3c3.3,10.3 12.6,19.1 36.1,34c17.2,10.9 24.6,20.8 24.6,32.9c-0.1,10.5 -4.8,17.8 -13.7,20.9c-5.2,1.9 -17.9,1.6 -22.4,-0.4c-11.4,-5 -18.6,-17.3 -21.3,-36c-1,-7 -1.4,-8.2 -3,-8.2c-1.7,0 -2.3,1.6 -4.2,10.6c-3.8,17.7 -8.7,26.3 -17.3,30.2c-4,1.8 -6.6,2.1 -19.9,2.2c-14.7,0 -15.4,-0.1 -17.2,-2.2c-2.3,-2.9 -3.1,-13.9 -2.7,-39.3l0.2,-18.5l6.5,-0.3c8,-0.4 10,0.1 14,3.4c3.8,3.2 5.9,7.1 8,14.9c1.3,4.5 2.2,6 3.5,6c1.6,0 1.7,-1.2 1.4,-17c-0.2,-9.4 -0.2,-21.4 -0.1,-26.8c0.3,-9.2 0.2,-9.7 -1.7,-9.7c-1.6,0 -2.4,1.3 -4.2,7.2c-3.5,11.9 -11,17.8 -22.6,17.8c-3.7,0 -4.3,-0.3 -4.9,-2.5c-0.4,-1.5 -0.5,-13.8 -0.2,-27.4c0.5,-32.5 -0.6,-30.7 19.1,-31c6,0 12.8,0.4 15.2,1m273,0c9.4,2.4 16.2,11.7 18.5,25.7c1,6.3 1.5,7.3 3.1,7c1.7,-0.3 1.9,-1.5 2.2,-16.5c0.1,-8.9 0.5,-16.5 0.9,-16.8c1.2,-1.2 6,0.8 7.6,3.3c1.5,2.4 1.7,7.8 1.7,59.9l0,57.2l-2.3,2.3c-3.6,3.6 -4.2,1.1 -4.2,-18c0,-16.1 -0.1,-17.2 -1.9,-17.2c-1.5,0 -2.1,1.5 -3.6,8.2c-5.2,24.2 -13.2,30.3 -39,29.6c-11.7,-0.3 -12.8,-0.5 -14.5,-2.6c-2.5,-3 -3.2,-12.2 -2.8,-37.2l0.3,-20.5l6.5,-0.3c8,-0.4 10,0.1 14,3.4c3.7,3.2 5.7,6.9 8,14.9c1.1,3.9 2.3,6.1 3.4,6.3c1.5,0.3 1.6,-1.9 1.4,-26.7c-0.2,-25.4 -0.4,-27.1 -2.1,-27.1c-0.9,0 -1.9,0.6 -2.2,1.2c-0.2,0.7 -1.1,4 -2,7.3c-3,10.7 -11.9,17.1 -22.8,16.3l-4.2,-0.3l0,-27c0,-35.2 -1.2,-33.1 18.8,-33.4c6,0 12.8,0.4 15.2,1m240.9,-5.2c-1.3,1.4 -0.1,3.1 2.4,3.1c3.7,0 9,3.4 10.2,6.6c1.4,3.6 1.3,111.2 -0.1,115.2c-1,3.1 -3.5,4.5 -9.6,5.7c-2.2,0.4 -3.3,1.2 -3.3,2.3c0,1.6 4.6,1.7 59.3,1.7c58.6,0 59.2,0 58.9,-2c-0.2,-1.1 -0.6,-2.2 -0.8,-2.5c-0.3,-0.2 -4.8,-0.6 -10,-0.8c-6.9,-0.3 -9.7,-0.8 -10.1,-1.8c-0.3,-0.8 1.4,-6.5 3.6,-12.6c2.3,-6.2 5.8,-15.7 7.8,-21.1l3.6,-9.7l43.2,0l6.8,18.2c3.7,10.1 6.7,19.7 6.7,21.4c0,4.1 -2.4,6.1 -8.3,6.9c-3.7,0.6 -4.7,1.1 -4.5,2.4c0.2,1 1.2,1.5 2.8,1.4c1.4,-0.1 19.4,-0.1 40,0s42.9,0.1 49.5,0c24.3,-0.2 39.3,-7.5 46.4,-22.3c3.8,-8 3.7,-19.2 -0.2,-27.2c-5.4,-11 -15.9,-17.1 -34.9,-20.3c-4.9,-0.8 -4.8,-1.9 0.5,-3.5c11.4,-3.6 23,-13.6 26.1,-22.6c5.8,-17 -4.7,-31.9 -25.7,-36.8c-9.4,-2.2 -73,-2.4 -73.5,-0.3c-0.2,1 1,1.6 3.7,2.1c2.2,0.3 5.3,1.7 6.8,3l2.8,2.4l0.3,56.7c0.2,45.8 0,56.6 -1,56.3c-0.7,-0.2 -2.8,-4.2 -4.7,-8.9c-4.3,-10.5 -14.9,-37.8 -20.6,-52.9c-2.4,-6.3 -8.7,-22.5 -13.9,-36l-9.5,-24.5l-10.5,0l-9.4,24c-14.8,38.2 -19,49.2 -23.7,62.4c-2.5,6.8 -4.8,12.8 -5.3,13.5c-0.5,0.6 -1.3,2.2 -1.7,3.6c-1.8,6 -8.9,21.7 -10.8,23.7c-1.9,2.2 -2.8,2.3 -15.6,2.2c-21,-0.1 -30,-1.1 -31.7,-3.4c-1.2,-1.6 -1.4,-11.5 -1.4,-58.5c0,-50.7 0.2,-56.8 1.6,-58.9c1.9,-2.6 7.1,-5.1 10.9,-5.1c1.9,0 2.6,-0.5 2.3,-1.6c-0.3,-1.3 -3.8,-1.5 -27.6,-1.7c-15.1,-0.1 -27.6,0 -27.8,0.2m249.2,5c8.5,3.9 11.9,12.8 11.2,29.4c-0.6,12.2 -2.1,17.2 -6.6,22c-4.2,4.5 -7.7,5.8 -17.3,6.4l-8.9,0.6l0,-26.9c0,-29 0.2,-30.3 5.4,-32.4c3.7,-1.5 11.9,-1 16.2,0.9m-105.1,48.4c4.8,13 8.5,24.4 8.1,25.2c-0.5,1.3 -3.2,1.5 -18.8,1.3l-18.3,-0.3l0.1,-2.5c0.1,-1.4 3.8,-12 8.4,-23.5c4.5,-11.6 8.6,-22.1 9.1,-23.4c0.6,-1.4 1.3,-2 1.8,-1.5c0.4,0.5 4.7,11.6 9.6,24.7m106.8,14.7c7.7,2.4 11.7,5.4 15.5,11.9c2.6,4.4 2.7,5.2 2.7,17.6c0,11.3 -0.3,13.6 -2.2,17.8c-4.5,9.7 -13.3,14.7 -25.7,14.7c-13.9,0 -13.6,0.6 -13.6,-35.5l0,-28.5l8.4,0c5.6,0 10.6,0.7 14.9,2m-316.2,-13.2c-5.5,2.1 -13.6,9.3 -16.1,14.1c-7.8,15.3 -1.6,34.3 13.5,41.5c4.5,2.1 7,2.6 13.3,2.6c6.7,0 8.5,-0.4 14.1,-3.3c11,-5.5 17.1,-17 15.7,-29.8c-1,-9.9 -6.8,-18.5 -15.7,-23.4c-6.8,-3.7 -17.9,-4.5 -24.8,-1.7m-501.9,108.4c-1.4,1.8 -2.9,16.3 -4.7,47c-0.7,10.5 -0.6,12.8 0.6,13.2c0.8,0.3 5.9,1 11.4,1.5c29.3,3 50.9,6.5 67.5,11.1c15.5,4.2 34,10.1 39.5,12.5c1.7,0.7 4.4,1.7 6,2.1c1.7,0.4 3.5,1 4,1.4c0.6,0.4 2.1,1.1 3.5,1.5c3.3,1 12.6,5.3 29,13.3c24.8,12 52.3,29.7 70.5,45.4c6.6,5.7 14.9,12.6 18.5,15.4c6.8,5.4 15.1,13.9 23.5,23.9c2.8,3.2 7.3,8.4 10,11.5c8.9,10 10.3,11.8 11.9,14.9c2,3.7 9.6,14.6 13,18.5c1.5,1.6 2.6,3.6 2.6,4.3c0,0.8 0.9,2.6 2,4s2,3.4 2,4.3c0,1 0.7,2 1.5,2.4c0.8,0.3 1.5,1.4 1.5,2.4c0,1.1 1.5,3.9 3.3,6.3s3.8,5.6 4.5,7.1c0.6,1.6 1.6,2.8 2.1,2.8s1.2,1.3 1.6,3c0.4,1.6 1.1,3 1.6,3c0.9,0 9.9,12.3 13,18c3.7,6.7 6.2,10.5 8.5,13.3c1.3,1.6 2.4,3.5 2.4,4.3c0,0.9 1.1,1.4 3,1.4c2.4,0 3.3,-0.7 4.9,-3.8c1.1,-2.1 2.7,-4.4 3.5,-5.1c0.9,-0.8 1.6,-1.8 1.6,-2.3s1.3,-2.8 2.8,-5.1c1.6,-2.3 3.2,-4.9 3.5,-5.7c0.4,-0.8 2.5,-4.4 4.7,-7.9c2.2,-3.4 4,-6.5 4,-6.8c0,-0.9 21.7,-36.1 27.2,-44.3c6.2,-9 11.4,-15.7 23.1,-29.3c20.3,-23.5 27.7,-30.7 52,-50.7c1.7,-1.4 4.7,-3.9 6.6,-5.6c4.9,-4.3 22.5,-16.4 31.3,-21.5c4,-2.4 8,-4.8 8.8,-5.4c4.4,-3.5 42.4,-22.5 44.8,-22.5c0.4,0 2.3,-0.8 4.2,-1.8s8.2,-3.5 14,-5.6s11.4,-4.2 12.5,-4.6c1.1,-0.5 5.4,-1.8 9.5,-3s8.4,-2.5 9.5,-3s4.3,-1.4 7,-2c2.8,-0.6 8.8,-2 13.5,-3.1c12.8,-3 24.3,-5 36,-6.3c5.8,-0.6 11,-1.4 11.5,-1.7c0.6,-0.4 5.8,-1 11.8,-1.4c10.1,-0.7 10.7,-0.8 11.3,-3c0.7,-2.8 -1.8,-33.7 -4.3,-53l-0.8,-6l-14,-0.3c-7.6,-0.1 -14.4,-0.1 -15.1,0.2c-1.1,0.4 -0.5,3.8 4.8,26.6c0.5,2.5 1.4,4.9 1.9,5.5c0.5,0.5 0.9,1.6 0.9,2.5c0,1.3 -3.9,1.5 -33.7,1.5c-22.5,0 -36.3,0.5 -41.3,1.3c-23,3.9 -30.8,5.4 -37,7.1c-14.5,4.1 -19.5,5.7 -27,8.3c-49.5,17.3 -93,46.3 -128.4,85.7c-12.8,14.2 -24.9,29.9 -31.1,40.3c-0.5,0.9 -3.5,5.9 -6.5,11c-5.4,9.1 -12.6,23.2 -17,33.3c-1.2,2.7 -2.7,6.3 -3.5,8c-0.7,1.6 -2.3,5.9 -3.5,9.5c-3.3,9.7 -3.6,10 -5.4,5.6c-0.9,-2.1 -1.6,-4.3 -1.6,-4.8c0,-0.9 -1.7,-5.2 -6.4,-16.3c-6.8,-16.1 -22.1,-44.1 -28.8,-52.6c-1.5,-2 -2.8,-3.9 -2.8,-4.2c0,-2.5 -22.2,-28.9 -35,-41.7c-18.3,-18.3 -35.6,-31.7 -63.5,-49.2c-4.8,-3 -30.7,-15.7 -39,-19.1s-32.2,-11.4 -36.5,-12.2c-1.9,-0.3 -4.4,-1 -5.5,-1.5c-2.3,-1.1 -9.3,-2.5 -21,-4.4c-4.4,-0.8 -11.4,-2 -15.5,-2.7c-5.4,-1 -17,-1.4 -41.5,-1.4l-34.1,0l1.2,-4c4.5,-15.1 7.7,-29.3 7,-31.1c-0.7,-1.9 -27.8,-2.1 -29.4,-0.2"></path>
+</svg></a>
+    <button type="button" class="vl-burger" id="vl-burger" aria-expanded="false" aria-controls="vl-panel">
+      <svg class="vl-i-burger" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <svg class="vl-i-close" viewBox="0 0 24 24" aria-hidden="true" focusable="false" hidden><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <span class="vl-sr" data-vl="burgerOpen">Menu</span>
+    </button>
+    <div class="vl-panel" id="vl-panel">
+      <nav class="vl-nav" aria-label="Navigation Vesper Lab">
+        <ul>
+        <li><a href="https://vesperlab.dev/le-lab/" data-vl="lab" data-vl-href="lab">Lab</a></li>
+        <li class="vl-group">
+          <button type="button" class="vl-group-btn" data-vl-group="tools" aria-expanded="true" aria-controls="vl-sub-tools" aria-label="Sous-menu Tools"><span data-vl="tools">Tools</span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></button>
+          <ul class="vl-sub is-open" id="vl-sub-tools">
+            <li><a href="https://toolkit.vesperlab.dev/" data-vl="toolkit" data-vl-href="toolkit">Toolkit</a></li>
+            <li><a href="https://compass.vesperlab.dev/" data-vl="compass" data-vl-href="compass">Compass</a></li>
+            <li><a href="https://toolkit.vesperlab.dev/scan-results.html" data-vl="viewer" data-vl-href="viewer" aria-current="page">Viewer</a></li>
+          </ul>
+        </li>
+        <li class="vl-group">
+          <button type="button" class="vl-group-btn" data-vl-group="school" aria-expanded="false" aria-controls="vl-sub-school" aria-label="Sous-menu School"><span data-vl="school">School</span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></button>
+          <ul class="vl-sub" id="vl-sub-school">
+            <li><a href="https://visible.vesperlab.dev/" data-vl="visible" data-vl-href="visible">Visible</a></li>
+            <li><a href="https://library.vesperlab.dev/" data-vl="library" data-vl-href="library">Library</a></li>
+            <li><a href="https://vesperlab.dev/blog/" data-vl="blog" data-vl-href="blog">Blog</a></li>
+          </ul>
+        </li>
         </ul>
-        <p style="margin:8px 0"><strong style="color:var(--text-body)">Excel (.xlsx), for tracking and sorting.</strong> The export produces a clean data range: one row per issue, no merged cells, a frozen and filterable header row, an explicit sheet name. To keep it accessible:</p>
-        <ul style="padding-left:22px;margin:8px 0">
-          <li style="margin-bottom:7px">Don't add merged cells: they break screen reader navigation</li>
-          <li style="margin-bottom:7px">Don't rely on severity colour alone: the symbol (&#9670; &#9650; &#9679; &#9642; &#9675;) is there for that, keep it</li>
-          <li style="margin-bottom:7px">If you add a tab, give it an explicit name rather than &ldquo;Sheet2&rdquo;</li>
-        </ul>
+      </nav>
+      <div class="vl-tools">
+        <a class="vl-lang" href="?lang=en" lang="en" hreflang="en" aria-label="en, English version">en</a>
+        <button type="button" class="vl-theme" aria-label="Passer au thème clair"><svg viewBox="0 0 48 48" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="3"><circle cx="24" cy="24" r="16"/><path d="M24 8a16 16 0 0 1 0 32z" fill="currentColor" stroke="none"/></svg></button>
+
       </div>
-    </details>
-
-    <div id="summaryPanel" role="status" tabindex="-1" style="display:none;margin-top:26px;padding:16px 18px;border:1px solid var(--border-default);border-radius:10px;background:var(--surface-card);font-size:.92rem"></div>
-    <div id="scannedUrl" style="display:none;margin-top:10px;font-size:.82rem;color:var(--text-muted)"></div>
-
-    <div id="resultsRoot" style="margin-top:26px"></div>
-
-    <div id="emptyState" style="display:none;margin-top:22px;padding:18px;border:1px dashed var(--border-strong);border-radius:10px;color:var(--accent);font-size:.9rem;text-align:center">No barriers found in this result. Clean pass.</div>
-  </main>
-
-  <footer style="max-width:1000px;margin:44px auto 0;padding:20px 20px 0;text-align:center;font-size:.78rem;color:var(--text-muted);border-top:1px solid var(--border-default);line-height:1.9">
-    <div id="footerBuilt">Axe-core Scan Viewer, built by <a href="https://vesperlab.dev/" target="_blank" rel="noopener" style="color:var(--coral-300)">Vesper Lab</a></div>
-    <div id="footerPowered">Powered by <a href="https://github.com/dequelabs/axe-core" target="_blank" rel="noopener" style="color:var(--coral-300)">axe-core</a> (Deque Systems), criteria based on <a href="https://www.w3.org/TR/WCAG22/" target="_blank" rel="noopener" style="color:var(--coral-300)">WCAG 2.2</a></div>
-    <div style="display:flex;gap:18px;justify-content:center;flex-wrap:wrap;margin-top:6px">
-      <a href="index.html" id="footerAllTools" style="color:var(--coral-300)">All bookmarklets &amp; tools</a>
-      <a href="https://github.com/VesperLab-A11Y/Vesper-Toolkit" target="_blank" rel="noopener" id="footerSource" style="color:var(--coral-300)">Source on GitHub</a>
     </div>
-  </footer>
+  </div>
+</header>
+<!-- vesper-nav:end -->
+<main class="tk-main" id="main">
+<div class="vl-title">
+  <p class="vl-title__kicker" data-i18n="kicker">Automated scan results reader</p>
+  <h1>Axe-core Scan Viewer</h1>
+  <p class="vl-title__lead" data-i18n="lead"></p>
 </div>
-
-<script src="assets/logo.b64.js"></script>
-<script>
-// Axe-core Scan Viewer — logique de l'application.
-// Transcrit du prototype de Design (Scan Results.dc.html), sans le framework de composants :
-// ici tout passe par du DOM/JS classique, pour que la page reste un simple fichier statique.
-(function () {
-  'use strict';
-
-  // "unrated" covers violations with no impact level at all (impact: null) — Sonar and the
-  // Link/Image/Label Scan bookmarklets export this shape too (see TECHNICAL-BRIEF.md), and
-  // none of them can reliably guess a severity. Earlier this bucket didn't exist, so any
-  // null-impact violation matched no group in the loop below and silently vanished from the
-  // page (buildRows() already had a — misleading — 'minor' fallback for the exports; this
-  // makes both paths honest and consistent instead).
-  var ORDER = ['critical', 'serious', 'moderate', 'minor', 'unrated'];
-  var LABEL = { critical: 'Critical', serious: 'Serious', moderate: 'Moderate', minor: 'Minor', unrated: 'Not rated' };
-  var SYMBOL = { critical: '◆', serious: '▲', moderate: '●', minor: '▪', unrated: '○' };
-  var INK = { critical: '#F0A9A2', serious: '#E5BE7D', moderate: '#C6B2ED', minor: '#A6CA93', unrated: '#A9A091' };
-  var TINT = { critical: '#2B1614', serious: '#2A2113', moderate: '#211C2E', minor: '#182317', unrated: '#221F1A' };
-  var XL_FILL = { critical: 'FFF7E0DC', serious: 'FFF9EFD9', moderate: 'FFEDE6FA', minor: 'FFE6F0DE', unrated: 'FFEDE9E2' };
-  var XL_INK = { critical: 'FF7A2E24', serious: 'FF6B4A12', moderate: 'FF453163', minor: 'FF33511F', unrated: 'FF56514A' };
-  var LABEL_EN = { critical: 'Critical', serious: 'Serious', moderate: 'Moderate', minor: 'Minor', unrated: 'Not rated' };
-  var LABEL_FR = { critical: 'Critique', serious: 'Sérieux', moderate: 'Modéré', minor: 'Mineur', unrated: 'Non noté' };
-
-  // Interface chrome only — the violation content itself (v.description/v.help/v.id) stays in
-  // whatever language it was authored in (English, from axe-core or from the scan bookmarklets'
-  // rule tables) and is never translated here.
-  var lang = 'en';
-  var T = {
-    en: {
-      title: 'Axe-core Scan Viewer',
-      subtitle: 'Turns a raw axe-core scan into a readable report. Criterias grouped by severity, with the failing selector, the rule documentation, and accessible Word, Excel and print exports. Built on axe-core, the open-source engine by Deque Systems.',
-      usage: 'Usage', jsonLabel: 'axe-core JSON', renderBtn: 'Render results', clearBtn: 'Clear',
-      usageHint: 'Paste the output of <code style="font-family:\'Courier New\',monospace;font-size:.85em;background:var(--surface-page);border:1px solid var(--border-default);border-radius:4px;padding:1px 6px">axe.run()</code> below. Press Enter to render the results, Shift+Enter for a line break inside the field.',
-      printBtn: 'Print / PDF', excelBtn: 'Export to Excel', wordBtn: 'Export to Word',
-      exportHelpSummary: 'How do I get these results into an accessible document?',
-      pasteFirst: 'Paste some JSON in the field above first.',
-      invalidJson: function (m) { return 'Invalid JSON: ' + m + '. Check that you copied the whole object.'; },
-      noViolationsKey: 'Unexpected structure: no "violations" key found.',
-      summary: function (n, e) { return '<strong>' + n + '</strong> rule(s) in violation &middot; <strong>' + e + '</strong> affected element(s)'; },
-      pageScanned: 'Page scanned: ', elementsCount: function (n) { return n + ' element(s)'; }, rulesCount: function (n) { return n + ' rule(s)'; },
-      codeSnippet: 'Code snippet', failureMessage: 'Failure message', cssSelector: 'CSS selector', ruleDoc: 'Rule documentation (new tab)',
-      emptyState: 'No barriers found in this result. Clean pass.',
-      footerBuilt: 'Axe-core Scan Viewer, built by', footerPowered: 'Powered by', footerPoweredMid: '(Deque Systems), criteria based on',
-      footerAllTools: 'All bookmarklets & tools', footerSource: 'Source on GitHub',
-      colSeverity: 'Severity', colRuleId: 'Rule (id)', colTitle: 'Title', colDescription: 'Description', colWcag: 'WCAG criteria',
-      colSelector: 'CSS selector', colSnippet: 'Code snippet', colFailure: 'Failure message', colDoc: 'Documentation',
-      sheetName: 'axe-core violations', reportTitle: 'Vesper Lab, Axe-core Scan Viewer report',
-      reportIntro: 'This report lists the accessibility barriers found by the axe-core engine (Deque Systems) on the scanned page.',
-      reportDate: 'Report date: ', summaryHeading: 'Summary', detailHeading: 'Violation detail',
-      reportGenerated: 'Report generated with the Vesper Lab bookmarklets.', docDescription: 'Accessibility barriers found by axe-core', docLang: 'en-CA'
-    },
-    fr: {
-      title: 'Visualisateur de scans axe-core',
-      subtitle: 'Transforme un scan axe-core brut en rapport lisible. Critères groupés par sévérité, avec le sélecteur en échec, la documentation de la règle, et des exports Word, Excel et impression accessibles. Basé sur axe-core, le moteur open source de Deque Systems.',
-      usage: 'Utilisation', jsonLabel: 'JSON axe-core', renderBtn: 'Afficher les résultats', clearBtn: 'Effacer',
-      usageHint: 'Colle le résultat de <code style="font-family:\'Courier New\',monospace;font-size:.85em;background:var(--surface-page);border:1px solid var(--border-default);border-radius:4px;padding:1px 6px">axe.run()</code> ci-dessous. Entrée pour afficher les résultats, Maj+Entrée pour un saut de ligne dans le champ.',
-      printBtn: 'Imprimer / PDF', excelBtn: 'Exporter en Excel', wordBtn: 'Exporter en Word',
-      exportHelpSummary: 'Comment obtenir ces résultats dans un document accessible ?',
-      pasteFirst: 'Colle d’abord du JSON dans le champ ci-dessus.',
-      invalidJson: function (m) { return 'JSON invalide : ' + m + '. Vérifie que tu as bien copié l’objet complet.'; },
-      noViolationsKey: 'Structure inattendue : aucune clé « violations » trouvée.',
-      summary: function (n, e) { return '<strong>' + n + '</strong> règle(s) en infraction &middot; <strong>' + e + '</strong> élément(s) concerné(s)'; },
-      pageScanned: 'Page scannée : ', elementsCount: function (n) { return n + ' élément(s)'; }, rulesCount: function (n) { return n + ' règle(s)'; },
-      codeSnippet: 'Extrait de code', failureMessage: 'Message d’échec', cssSelector: 'Sélecteur CSS', ruleDoc: 'Documentation de la règle (nouvel onglet)',
-      emptyState: 'Aucun obstacle trouvé dans ce résultat. Scan propre.',
-      footerBuilt: 'Visualisateur de scans axe-core, développé par', footerPowered: 'Propulsé par', footerPoweredMid: '(Deque Systems), critères basés sur',
-      footerAllTools: 'Tous les bookmarklets et outils', footerSource: 'Code source sur GitHub',
-      colSeverity: 'Sévérité', colRuleId: 'Règle (id)', colTitle: 'Titre', colDescription: 'Description', colWcag: 'Critères WCAG',
-      colSelector: 'Sélecteur CSS', colSnippet: 'Extrait de code', colFailure: 'Message d’échec', colDoc: 'Documentation',
-      sheetName: 'Violations axe-core', reportTitle: 'Vesper Lab, rapport du Visualisateur axe-core',
-      reportIntro: 'Ce rapport liste les obstacles d’accessibilité détectés par le moteur axe-core (Deque Systems) sur la page scannée.',
-      reportDate: 'Date du rapport : ', summaryHeading: 'Résumé', detailHeading: 'Détail des violations',
-      reportGenerated: 'Rapport généré avec les bookmarklets Vesper Lab.', docDescription: 'Obstacles d’accessibilité détectés par axe-core', docLang: 'fr-CA'
-    }
-  };
-  function t(k) { return T[lang][k]; }
-
-  var input = document.getElementById('json-input');
-  var btnRender = document.getElementById('btnRender');
-  var btnClear = document.getElementById('btnClear');
-  var btnPrint = document.getElementById('btnPrint');
-  var btnExcel = document.getElementById('btnExcel');
-  var btnWord = document.getElementById('btnWord');
-  var errorEl = document.getElementById('errorMsg');
-  var statusEl = document.getElementById('statusMsg');
-  var exportHelp = document.getElementById('exportHelp');
-  var summaryPanel = document.getElementById('summaryPanel');
-  var scannedUrlEl = document.getElementById('scannedUrl');
-  var resultsRoot = document.getElementById('resultsRoot');
-  var emptyState = document.getElementById('emptyState');
-
-  // state.data ressemble à { violations: [...], url: '...' } une fois qu'un scan a été rendu, sinon null.
-  var state = { data: null, busy: false };
-
-  // Échappe une valeur pour l'injecter sans risque dans du HTML
-  function esc(s) {
-    if (s == null) return '';
-    return String(s).replace(/[&<>"']/g, function (c) {
-      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
-    });
-  }
-
-  function cleanSummary(t) {
-    if (!t) return '';
-    return String(t)
-      .replace(/Fix any of the following:/gi, '')
-      .replace(/Fix all of the following:/gi, '')
-      .replace(/\s*\n\s*/g, ' ')
-      .replace(/\s{2,}/g, ' ')
-      .trim();
-  }
-
-  function stamp() {
-    return new Date().toISOString().slice(0, 10);
-  }
-
-  function badgeStyle(impact) {
-    return 'font-size:.76rem;font-weight:700;padding:4px 11px;border-radius:999px;letter-spacing:.03em;background:' +
-      TINT[impact] + ';color:' + INK[impact] + ';border:1px solid ' + INK[impact] + '55';
-  }
-
-  // --- Analyse du JSON collé ---
-  // Accepte soit un seul résultat axe-core ({violations:[...]}), soit un tableau de plusieurs
-  // scans fusionnés (utile pour comparer plusieurs pages)
-  // Chaque violation garde la trace de son url d'origine.
-  function parse() {
-    var raw = (input.value || '').trim();
-    errorEl.textContent = '';
-    statusEl.textContent = '';
-    if (!raw) {
-      errorEl.textContent = t('pasteFirst');
-      state.data = null;
-      render();
-      return;
-    }
-    var parsed;
-    try {
-      parsed = JSON.parse(raw);
-    } catch (e) {
-      errorEl.textContent = t('invalidJson')(e.message);
-      state.data = null;
-      render();
-      return;
-    }
-    var scans;
-    if (Array.isArray(parsed)) {
-      scans = parsed;
-    } else if (parsed && parsed.violations) {
-      scans = [parsed];
-    } else {
-      errorEl.textContent = t('noViolationsKey');
-      state.data = null;
-      render();
-      return;
-    }
-
-    var all = [];
-    scans.forEach(function (scan) {
-      (scan.violations || []).forEach(function (v) {
-        var copy = {};
-        Object.keys(v).forEach(function (k) { copy[k] = v[k]; });
-        copy._url = scan.url || '';
-        all.push(copy);
-      });
-    });
-    state.data = { violations: all, url: (scans[0] && scans[0].url) || '' };
-    render();
-  }
-
-  // --- Rendu ---
-  function render() {
-    var data = state.data;
-    var hasParsed = !!data;
-    var violations = (data && data.violations) || [];
-    var hasResults = hasParsed && violations.length > 0;
-    var isEmpty = hasParsed && violations.length === 0;
-
-    btnPrint.style.display = hasResults ? '' : 'none';
-    btnExcel.style.display = hasResults ? '' : 'none';
-    btnWord.style.display = hasResults ? '' : 'none';
-    exportHelp.style.display = hasResults ? '' : 'none';
-    emptyState.style.display = isEmpty ? '' : 'none';
-
-    if (!hasParsed) {
-      summaryPanel.style.display = 'none';
-      scannedUrlEl.style.display = 'none';
-      resultsRoot.innerHTML = '';
-      return;
-    }
-
-    var counts = { critical: 0, serious: 0, moderate: 0, minor: 0, unrated: 0 };
-    violations.forEach(function (v) { var k = v.impact || 'unrated'; if (counts[k] !== undefined) counts[k]++; });
-    var nodeCount = violations.reduce(function (s, v) { return s + (v.nodes ? v.nodes.length : 0); }, 0);
-
-    summaryPanel.style.display = '';
-    var tallyHtml = ORDER.map(function (i) {
-      return '<span style="' + badgeStyle(i) + '">' + SYMBOL[i] + ' ' + LABEL[i] + ': ' + counts[i] + '</span>';
-    }).join('');
-    summaryPanel.innerHTML =
-      '<div>' + t('summary')(violations.length, nodeCount) + '</div>' +
-      '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">' + tallyHtml + '</div>';
-
-    if (data.url) {
-      scannedUrlEl.style.display = '';
-      scannedUrlEl.innerHTML = esc(t('pageScanned')) + '<code style="font-family:\'Courier New\',monospace;background:var(--surface-card);border:1px solid var(--border-default);border-radius:4px;padding:1px 6px;word-break:break-all">' + esc(data.url) + '</code>';
-    } else {
-      scannedUrlEl.style.display = 'none';
-    }
-
-    var groupsHtml = '';
-    ORDER.forEach(function (impact) {
-      var rules = violations.filter(function (v) { return (v.impact || 'unrated') === impact; });
-      if (!rules.length) return;
-
-      var rulesHtml = rules.map(function (v) {
-        var wcag = (v.tags || []).filter(function (t) { return t.indexOf('wcag') === 0; }).join(', ');
-        var nodes = v.nodes || [];
-        var open = (impact === 'critical' || impact === 'serious' || impact === 'unrated') ? ' open' : '';
-        var cardStyle = 'border:1px solid var(--border-default);border-left:4px solid ' + INK[impact] +
-          ';border-radius:8px;background:var(--surface-card);margin-bottom:10px';
-
-        var nodesHtml = nodes.map(function (n) {
-          var selector = (n.target || []).join(', ');
-          var htmlSnippet = n.html || '';
-          var summary = cleanSummary(n.failureSummary);
-          var snippetBlock = htmlSnippet
-            ? '<div style="font-size:.72rem;text-transform:uppercase;letter-spacing:.05em;color:var(--accent);margin:10px 0 3px">' + esc(t('codeSnippet')) + '</div>' +
-              '<code style="font-family:\'Courier New\',monospace;font-size:.78rem;background:var(--surface-page);border:1px solid var(--border-default);border-radius:4px;padding:4px 6px;display:block;white-space:pre-wrap;word-break:break-word">' + esc(htmlSnippet) + '</code>'
-            : '';
-          var summaryBlock = summary
-            ? '<div style="font-size:.72rem;text-transform:uppercase;letter-spacing:.05em;color:var(--accent);margin:10px 0 3px">' + esc(t('failureMessage')) + '</div>' +
-              '<p style="margin:3px 0;color:var(--text-secondary)">' + esc(summary) + '</p>'
-            : '';
-          return '<div class="vl-node" style="background:var(--surface-raised);border:1px solid var(--border-default);border-radius:8px;padding:10px 12px;margin-top:10px">' +
-            '<div style="font-size:.72rem;text-transform:uppercase;letter-spacing:.05em;color:var(--accent);margin:4px 0 3px">' + esc(t('cssSelector')) + '</div>' +
-            '<span style="font-family:\'Courier New\',monospace;font-size:.78rem;background:var(--surface-page);border:1px solid var(--border-default);border-radius:4px;padding:1px 6px;word-break:break-all;display:inline-block">' + esc(selector) + '</span>' +
-            snippetBlock + summaryBlock +
-            '</div>';
-        }).join('');
-
-        var docLink = v.helpUrl
-          ? '<p style="margin:7px 0"><a href="' + esc(v.helpUrl) + '" target="_blank" rel="noopener" style="color:var(--coral-300)">' + esc(t('ruleDoc')) + '</a></p>'
-          : '';
-
-        return '<details class="vl-card"' + open + ' style="' + cardStyle + '">' +
-          '<summary style="cursor:pointer;padding:13px 16px;font-size:.92rem;font-weight:700;list-style:none;display:flex;justify-content:space-between;gap:14px;align-items:baseline;border-radius:8px">' +
-          '<span>' + esc(v.help || v.id) + '</span>' +
-          '<span style="font-weight:400;color:var(--text-muted);white-space:nowrap;font-size:.8rem">' + esc(t('elementsCount')(nodes.length)) + '</span>' +
-          '</summary>' +
-          '<div style="padding:0 16px 16px;font-size:.87rem">' +
-          '<p style="margin:7px 0;color:var(--text-secondary)">' + esc(v.description || '') + '</p>' +
-          '<p style="margin:7px 0;font-size:.8rem;color:var(--text-muted)">' +
-          '<code style="font-family:\'Courier New\',monospace;background:var(--surface-page);border:1px solid var(--border-default);border-radius:4px;padding:1px 6px">' + esc(v.id || '') + '</code> ' +
-          '<span>' + esc(wcag) + '</span></p>' +
-          docLink + nodesHtml +
-          '</div></details>';
-      }).join('');
-
-      groupsHtml += '<section style="margin-bottom:26px">' +
-        '<h2 style="font-family:\'Noto Serif\',Georgia,serif;font-size:1.05rem;font-weight:600;margin:0 0 10px;display:flex;align-items:center;gap:10px">' +
-        '<span style="' + badgeStyle(impact) + '">' + SYMBOL[impact] + ' ' + LABEL[impact] + '</span>' +
-        '<span style="font-size:.9rem;font-weight:400;color:var(--text-muted)">' + esc(t('rulesCount')(rules.length)) + '</span>' +
-        '</h2>' + rulesHtml + '</section>';
-    });
-
-    resultsRoot.innerHTML = groupsHtml;
-  }
-
-  // --- Colonnes / lignes partagées par les deux exports ---
-  function columns() {
-    return [
-      { name: t('colSeverity'), width: 13 },
-      { name: t('colRuleId'), width: 26, code: true },
-      { name: t('colTitle'), width: 30, wrap: true },
-      { name: t('colDescription'), width: 46, wrap: true },
-      { name: t('colWcag'), width: 16 },
-      { name: t('colSelector'), width: 30, wrap: true },
-      { name: t('colSnippet'), width: 44, wrap: true, code: true },
-      { name: t('colFailure'), width: 40, wrap: true },
-      { name: t('colDoc'), width: 22, link: true }
-    ];
-  }
-
-  function buildRows() {
-    var rows = [];
-    ((state.data && state.data.violations) || []).forEach(function (v) {
-      var wcag = (v.tags || []).filter(function (t) { return t.indexOf('wcag') === 0; }).join(', ');
-      var nodes = (v.nodes && v.nodes.length) ? v.nodes : [{ target: [], html: '', failureSummary: '' }];
-      nodes.forEach(function (n) {
-        rows.push({
-          impact: v.impact || 'unrated',
-          values: [
-            SYMBOL[v.impact || 'unrated'] + ' ' + LABEL[v.impact || 'unrated'],
-            v.id || '', v.help || '', v.description || '', wcag,
-            (n.target || []).join(', '), n.html || '',
-            cleanSummary(n.failureSummary), v.helpUrl || ''
-          ],
-          helpUrl: v.helpUrl || ''
-        });
-      });
-    });
-    return rows;
-  }
-
-  function loadScript(src) {
-    return new Promise(function (resolve, reject) {
-      var ex = document.querySelector('script[data-src="' + src + '"]');
-      if (ex) {
-        if (ex.dataset.loaded === '1') { resolve(); }
-        else {
-          ex.addEventListener('load', function () { resolve(); });
-          ex.addEventListener('error', function () { reject(new Error('could not load')); });
-        }
-        return;
-      }
-      var s = document.createElement('script');
-      s.src = src;
-      s.setAttribute('data-src', src);
-      s.onload = function () { s.dataset.loaded = '1'; resolve(); };
-      s.onerror = function () { reject(new Error('Could not load the export library (an internet connection is required for this export).')); };
-      document.head.appendChild(s);
-    });
-  }
-
-  function download(blob, filename) {
-    var url = URL.createObjectURL(blob);
-    var a = document.createElement('a');
-    a.href = url;
-    a.download = filename;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
-  }
-
-  // --- Export Excel ---
-  function buildExcel() {
-    var COLUMNS = columns();
-    var rows = buildRows();
-    var wb = new window.ExcelJS.Workbook();
-    wb.creator = 'Vesper Lab';
-    wb.title = t('reportTitle');
-    var ws = wb.addWorksheet(t('sheetName'), { views: [{ showGridLines: false, state: 'frozen', ySplit: 4 }] });
-    ws.columns = COLUMNS.map(function (c) { return { width: c.width }; });
-
-    ws.getCell('B1').value = { text: t('reportTitle'), hyperlink: 'https://vesperlab.dev/' };
-    ws.getCell('B1').style = { font: { name: 'Noto Serif', size: 16, bold: true, color: { argb: 'FF3F5A32' } }, alignment: { vertical: 'middle' } };
-    ws.getRow(1).height = 30;
-    ws.getCell('B2').value = t('reportIntro');
-    ws.getCell('B2').font = { name: 'Noto Serif', size: 10.5, italic: true, color: { argb: 'FF6B6459' } };
-    ws.getCell('B2').alignment = { wrapText: true, vertical: 'middle' };
-    ws.getRow(2).height = 34;
-
-    if (window.VL_LOGO_B64) {
-      try {
-        var img = wb.addImage({ base64: window.VL_LOGO_B64, extension: 'png' });
-        ws.addImage(img, { tl: { col: COLUMNS.length - 0.7, row: 0.05 }, ext: { width: 58, height: 56 } });
-      } catch (e) { /* report reste utilisable sans le logo */ }
-    }
-
-    var h = 4;
-    var hr = ws.getRow(h);
-    COLUMNS.forEach(function (c, i) { hr.getCell(i + 1).value = c.name; });
-    hr.height = 26;
-    hr.eachCell(function (cell) {
-      cell.font = { name: 'Noto Serif', size: 12, bold: true, color: { argb: 'FFF4EFE2' } };
-      cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF5A7D46' } };
-      cell.alignment = { vertical: 'middle', wrapText: true };
-      cell.border = { top: { style: 'medium', color: { argb: 'FF3F5A32' } }, bottom: { style: 'medium', color: { argb: 'FF3F5A32' } }, left: { style: 'thin', color: { argb: 'FF3F5A32' } }, right: { style: 'thin', color: { argb: 'FF3F5A32' } } };
-    });
-
-    var thin = { style: 'thin', color: { argb: 'FFBFB9A8' } };
-    var r = h + 1;
-    rows.forEach(function (row) {
-      var xr = ws.getRow(r);
-      COLUMNS.forEach(function (c, i) {
-        if (c.link && row.helpUrl) { xr.getCell(i + 1).value = { text: 'Documentation', hyperlink: row.helpUrl }; }
-        else { xr.getCell(i + 1).value = row.values[i]; }
-      });
-      var stripe = ((r - h) % 2 === 0);
-      COLUMNS.forEach(function (c, i) {
-        var cell = xr.getCell(i + 1);
-        cell.border = { top: thin, bottom: thin, left: thin, right: thin };
-        cell.alignment = { vertical: 'top', wrapText: !!c.wrap, horizontal: 'left' };
-        if (i === 0) {
-          cell.font = { name: 'Calibri', size: 10.5, bold: true, color: { argb: XL_INK[row.impact] } };
-          cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: XL_FILL[row.impact] } };
-        } else if (c.link) {
-          cell.font = { name: 'Calibri', size: 10.5, color: { argb: 'FF8A4A45' }, underline: true };
-        } else {
-          cell.font = c.code
-            ? { name: 'Courier New', size: 10, color: { argb: 'FF1A1815' } }
-            : { name: 'Calibri', size: 10.5, color: { argb: 'FF1A1815' } };
-          if (stripe) { cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF6F3EA' } }; }
-        }
-      });
-      r++;
-    });
-
-    ws.autoFilter = { from: { row: h, column: 1 }, to: { row: h, column: COLUMNS.length } };
-
-    return wb.xlsx.writeBuffer().then(function (buf) {
-      download(new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), 'vesperlab-ac-scan-' + stamp() + '.xlsx');
-    });
-  }
-
-  // --- Export Word ---
-  function buildWord() {
-    var d = window.docx;
-    var COLUMNS = columns();
-    var rows = buildRows();
-    var violations = (state.data && state.data.violations) || [];
-    var url = (state.data && state.data.url) || '';
-
-    function txt(t, o) {
-      o = o || {};
-      return new d.TextRun({ text: t == null ? '' : String(t), bold: !!o.bold, color: o.color, font: o.mono ? 'Courier New' : undefined });
-    }
-
-    var headerCells = COLUMNS.map(function (c) {
-      return new d.TableCell({
-        shading: { type: d.ShadingType.SOLID, color: '5A7D46', fill: '5A7D46' },
-        children: [new d.Paragraph({ children: [txt(c.name, { bold: true, color: 'FFFFFF' })] })]
-      });
-    });
-
-    var bodyRows = rows.map(function (row) {
-      var cells = COLUMNS.map(function (c, i) {
-        var children;
-        if (c.link && row.helpUrl) {
-          children = [new d.ExternalHyperlink({ children: [txt('Documentation', { color: 'A05C57' })], link: row.helpUrl })];
-        } else {
-          children = [txt(row.values[i], { mono: !!c.code, bold: i === 0, color: i === 0 ? XL_INK[row.impact].slice(2) : undefined })];
-        }
-        var opts = { children: [new d.Paragraph({ children: children })] };
-        if (i === 0) { opts.shading = { type: d.ShadingType.SOLID, color: XL_FILL[row.impact].slice(2), fill: XL_FILL[row.impact].slice(2) }; }
-        return new d.TableCell(opts);
-      });
-      return new d.TableRow({ children: cells });
-    });
-
-    var children = [];
-    if (window.VL_LOGO_B64) {
-      try {
-        children.push(new d.Paragraph({
-          children: [new d.ImageRun({
-            type: 'png', data: window.VL_LOGO_B64,
-            transformation: { width: 74, height: 72 },
-            altText: { title: 'Vesper Lab logo', description: 'Stylised bat, the Vesper Lab emblem', name: 'vesper-lab-logo' }
-          })]
-        }));
-      } catch (e) { /* document reste utilisable sans le logo */ }
-    }
-
-    children.push(new d.Paragraph({
-      heading: d.HeadingLevel.HEADING_1,
-      children: [new d.ExternalHyperlink({ children: [txt(t('reportTitle'), { color: '3F5A32' })], link: 'https://vesperlab.dev/' })]
-    }));
-    children.push(new d.Paragraph({ children: [txt(t('reportIntro'))] }));
-    if (url) { children.push(new d.Paragraph({ children: [txt(t('pageScanned') + url)] })); }
-    children.push(new d.Paragraph({ children: [txt(t('reportDate') + stamp())] }));
-
-    var counts = {};
-    violations.forEach(function (v) { var k = v.impact || 'unrated'; counts[k] = (counts[k] || 0) + 1; });
-    children.push(new d.Paragraph({ text: t('summaryHeading'), heading: d.HeadingLevel.HEADING_2 }));
-    children.push(new d.Paragraph({ children: [txt(t('summary')(violations.length, rows.length).replace(/<\/?strong>/g, '').replace('&middot;', ',').replace(/\s+/g, ' '))] }));
-    ORDER.forEach(function (i) {
-      if (counts[i]) { children.push(new d.Paragraph({ text: SYMBOL[i] + ' ' + LABEL[i] + ': ' + t('rulesCount')(counts[i]), bullet: { level: 0 } })); }
-    });
-
-    children.push(new d.Paragraph({ text: t('detailHeading'), heading: d.HeadingLevel.HEADING_2 }));
-    children.push(new d.Table({
-      width: { size: 100, type: d.WidthType.PERCENTAGE },
-      rows: [new d.TableRow({ tableHeader: true, children: headerCells })].concat(bodyRows)
-    }));
-    children.push(new d.Paragraph({ text: '' }));
-    children.push(new d.Paragraph({ children: [txt(t('reportGenerated'))] }));
-
-    var doc = new d.Document({
-      title: t('reportTitle'),
-      creator: 'Vesper Lab',
-      description: t('docDescription'),
-      styles: { default: { document: { run: { font: 'Calibri', size: 21, language: { value: t('docLang') } } } } },
-      sections: [{ children: children }]
-    });
-
-    return d.Packer.toBlob(doc).then(function (blob) {
-      download(blob, 'vesperlab-ac-scan-' + stamp() + '.docx');
-    });
-  }
-
-  function runExport(kind) {
-    var src = kind === 'excel'
-      ? 'https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js'
-      : 'https://cdn.jsdelivr.net/npm/docx@9.7.1/dist/index.iife.js';
-    state.busy = kind;
-    btnExcel.disabled = true;
-    btnWord.disabled = true;
-    var label = kind === 'excel' ? btnExcel : btnWord;
-    var originalLabel = label.textContent;
-    label.textContent = 'Generating…';
-    statusEl.textContent = kind === 'excel' ? 'Generating the Excel file…' : 'Generating the Word document…';
-
-    loadScript(src)
-      .then(function () { return kind === 'excel' ? buildExcel() : buildWord(); })
-      .then(function () { statusEl.textContent = kind === 'excel' ? 'Excel file downloaded.' : 'Word document downloaded.'; })
-      .catch(function (e) { statusEl.textContent = (kind === 'excel' ? 'Excel export failed: ' : 'Word export failed: ') + e.message; })
-      .then(function () {
-        state.busy = false;
-        btnExcel.disabled = false;
-        btnWord.disabled = false;
-        label.textContent = originalLabel;
-      });
-  }
-
-  // --- Câblage des événements ---
-  btnRender.addEventListener('click', parse);
-  input.addEventListener('keydown', function (e) {
-    if (e.key === 'Enter' && !e.shiftKey) {
-      e.preventDefault();
-      parse();
-    }
-  });
-  btnClear.addEventListener('click', function () {
-    input.value = '';
-    errorEl.textContent = '';
-    statusEl.textContent = '';
-    state.data = null;
-    render();
-  });
-  btnPrint.addEventListener('click', function () { window.print(); });
-  btnExcel.addEventListener('click', function () { runExport('excel'); });
-  btnWord.addEventListener('click', function () { runExport('word'); });
-
-  // --- Language toggle: interface chrome only (see the comment on the T dict above) ---
-  var calloutBox = document.getElementById('calloutBox');
-  var exportHelpBody = document.getElementById('exportHelpBody');
-  var CALLOUT_EN = calloutBox.innerHTML;
-  var EXPORT_HELP_EN = exportHelpBody.innerHTML;
-  var CALLOUT_FR = '<strong style="color:var(--text-body)">Il te faut d’abord un scan.</strong> Les bookmarklets <em>🦇 AC Scan</em> et <em>🦇 AC Targeted Scan</em> produisent un JSON et le copient directement dans le presse-papier. Colle-le dans le champ pour voir les résultats. Tu peux installer les bookmarklets depuis <a href="index.html" style="color:var(--coral-300)">Vesper Toolkit</a>, qui contient aussi les instructions d’installation et le guide du scan ciblé.';
-  var EXPORT_HELP_FR =
-    '<p style="margin:8px 0"><strong style="color:var(--text-body)">PDF (via Imprimer), un avertissement.</strong> L’impression du navigateur produit un PDF <em>non balisé</em> : aucune structure de titres, aucune sémantique de tableau, aucun ordre de lecture. Un lecteur d’écran n’y voit au mieux qu’un flux de texte brut. Correct pour un aperçu visuel ou une archive, pas pour un document qui doit être accessible en soi.</p>' +
-    '<p style="margin:8px 0">Acrobat Pro peut baliser automatiquement (<em>Accessibilité &rsaquo; Baliser automatiquement le document</em>), mais le résultat reste approximatif : ordre de lecture souvent faux, tableaux mal reconstruits, titres non hiérarchisés. Ça demande toujours une reprise manuelle complète, à éviter comme solution par défaut.</p>' +
-    '<p style="margin:8px 0"><strong style="color:var(--text-body)">Word (.docx), l’option accessible.</strong> L’export génère un document réellement structuré : styles de titre natifs (Titre&nbsp;1, Titre&nbsp;2), un tableau avec une ligne d’en-tête marquée et répétée, une langue de document déclarée, des liens actifs, un texte alternatif sur les images. Pour le garder accessible :</p>' +
-    '<ul style="padding-left:22px;margin:8px 0">' +
-    '<li style="margin-bottom:7px">Ne remplace pas la structure par de la mise en forme : ne troque jamais un style de titre contre du texte en gras agrandi</li>' +
-    '<li style="margin-bottom:7px">Si tu ajoutes des lignes, reste dans le tableau existant plutôt que d’en commencer un nouveau sans en-tête</li>' +
-    '<li style="margin-bottom:7px">Lance le <em>Vérificateur d’accessibilité</em> intégré (<em>Révision &rsaquo; Vérifier l’accessibilité</em>) avant de partager le fichier</li>' +
-    '<li style="margin-bottom:7px">Pour un PDF accessible : exporte depuis Word via <em>Fichier &rsaquo; Enregistrer sous &rsaquo; PDF</em> en cochant <strong style="color:var(--text-body)">&laquo; Balises de structure de document pour l’accessibilité&nbsp;&raquo;</strong>, jamais via l’impression du navigateur</li>' +
-    '</ul>' +
-    '<p style="margin:8px 0"><strong style="color:var(--text-body)">Excel (.xlsx), pour le suivi et le tri.</strong> L’export produit une plage de données propre : une ligne par problème, aucune cellule fusionnée, une ligne d’en-tête figée et filtrable, un nom d’onglet explicite. Pour le garder accessible :</p>' +
-    '<ul style="padding-left:22px;margin:8px 0">' +
-    '<li style="margin-bottom:7px">N’ajoute pas de cellules fusionnées : elles cassent la navigation au lecteur d’écran</li>' +
-    '<li style="margin-bottom:7px">Ne te fie pas qu’à la couleur de sévérité : le symbole (&#9670; &#9650; &#9679; &#9642; &#9675;) est là pour ça, garde-le</li>' +
-    '<li style="margin-bottom:7px">Si tu ajoutes un onglet, donne-lui un nom explicite plutôt que &laquo; Feuille2&nbsp;&raquo;</li>' +
-    '</ul>';
-
-  function applyLang() {
-    document.getElementById('langEn').setAttribute('aria-pressed', lang === 'en' ? 'true' : 'false');
-    document.getElementById('langFr').setAttribute('aria-pressed', lang === 'fr' ? 'true' : 'false');
-    document.getElementById('langEn').style.background = lang === 'en' ? 'color-mix(in srgb, var(--link) 18%, transparent)' : 'transparent';
-    document.getElementById('langEn').style.borderColor = lang === 'en' ? 'var(--link)' : 'var(--border-strong)';
-    document.getElementById('langEn').style.color = lang === 'en' ? 'var(--link)' : 'var(--text-muted)';
-    document.getElementById('langFr').style.background = lang === 'fr' ? 'color-mix(in srgb, var(--link) 18%, transparent)' : 'transparent';
-    document.getElementById('langFr').style.borderColor = lang === 'fr' ? 'var(--link)' : 'var(--border-strong)';
-    document.getElementById('langFr').style.color = lang === 'fr' ? 'var(--link)' : 'var(--text-muted)';
-    document.documentElement.lang = lang;
-
-    document.getElementById('pageTitle').textContent = t('title');
-    document.title = t('title');
-    document.getElementById('pageSubtitle').textContent = t('subtitle');
-    calloutBox.innerHTML = lang === 'fr' ? CALLOUT_FR : CALLOUT_EN;
-    document.getElementById('usageH2').textContent = t('usage');
-    document.getElementById('usageHint').innerHTML = t('usageHint');
-    document.getElementById('jsonLabel').textContent = t('jsonLabel');
-    document.getElementById('btnRenderLabel').textContent = t('renderBtn');
-    btnClear.textContent = t('clearBtn');
-    btnPrint.textContent = t('printBtn');
-    btnExcel.textContent = t('excelBtn');
-    btnWord.textContent = t('wordBtn');
-    document.getElementById('exportHelpSummary').textContent = t('exportHelpSummary');
-    exportHelpBody.innerHTML = lang === 'fr' ? EXPORT_HELP_FR : EXPORT_HELP_EN;
-    document.getElementById('emptyState').textContent = t('emptyState');
-    document.getElementById('footerBuilt').innerHTML = esc(t('footerBuilt')) + ' <a href="https://vesperlab.dev/" target="_blank" rel="noopener" style="color:var(--coral-300)">Vesper Lab</a>';
-    document.getElementById('footerPowered').innerHTML = esc(t('footerPowered')) + ' <a href="https://github.com/dequelabs/axe-core" target="_blank" rel="noopener" style="color:var(--coral-300)">axe-core</a> ' + esc(t('footerPoweredMid')) + ' <a href="https://www.w3.org/TR/WCAG22/" target="_blank" rel="noopener" style="color:var(--coral-300)">WCAG 2.2</a>';
-    document.getElementById('footerAllTools').textContent = t('footerAllTools');
-    document.getElementById('footerSource').textContent = t('footerSource');
-
-    LABEL.critical = (lang === 'fr' ? LABEL_FR : LABEL_EN).critical;
-    LABEL.serious = (lang === 'fr' ? LABEL_FR : LABEL_EN).serious;
-    LABEL.moderate = (lang === 'fr' ? LABEL_FR : LABEL_EN).moderate;
-    LABEL.minor = (lang === 'fr' ? LABEL_FR : LABEL_EN).minor;
-    LABEL.unrated = (lang === 'fr' ? LABEL_FR : LABEL_EN).unrated;
-
-    // Re-render so the results themselves (summary counts, group headers, node labels) pick up
-    // the new language too — parse() isn't re-run, state.data (already-parsed violations) is untouched.
-    render();
-  }
-  document.getElementById('langEn').addEventListener('click', function () { lang = 'en'; applyLang(); });
-  document.getElementById('langFr').addEventListener('click', function () { lang = 'fr'; applyLang(); });
-})();
-</script>
+<div class="tk-body rv-body">
+  <div class="rv-callout vl-screen-only" data-i18n-html="calloutHtml"></div>
+  <section class="vl-screen-only rv-usage" aria-labelledby="usageH2">
+    <h2 id="usageH2" data-i18n="usage">Usage</h2>
+    <p id="usageHint" class="rv-hint" data-i18n-html="usageHint"></p>
+    <label id="jsonLabel" for="json-input" data-i18n="jsonLabel">axe-core JSON</label>
+    <textarea id="json-input" aria-describedby="usageHint" placeholder='{ "violations": [...], "passes": [...] }' spellcheck="false" autocomplete="off"></textarea>
+    <div class="rv-actions">
+      <button type="button" id="btnRender" class="tk-btn tk-btn--primary"><span id="btnRenderLabel" data-i18n="renderBtn">Render results</span></button>
+      <button type="button" id="btnClear" class="tk-btn" data-i18n="clearBtn">Clear</button>
+      <button type="button" id="btnPrint" class="tk-btn" hidden data-i18n="printBtn">Print / PDF</button>
+      <button type="button" id="btnExcel" class="tk-btn" hidden data-i18n="excelBtn">Export to Excel</button>
+      <button type="button" id="btnWord" class="tk-btn" hidden data-i18n="wordBtn">Export to Word</button>
+    </div>
+    <div id="errorMsg" class="rv-error" role="alert"></div>
+    <div id="statusMsg" class="rv-status" role="status"></div>
+  </section>
+  <div class="tk-details vl-screen-only" id="exportHelp" hidden>
+    <button type="button" class="tk-disc-btn" id="exportHelpBtn" aria-expanded="false" aria-controls="exportHelpBody"><span data-i18n="exportHelpSummary">How do I get these results into an accessible document?</span><svg class="tk-chev" width="16" height="16" viewBox="0 0 512 512" fill="currentColor" aria-hidden="true" focusable="false" style="display:block;flex:none"><path d="M256,5.333C114.88,5.333,0,117.76,0,256s114.88,250.667,256,250.667S512,394.24,512,256S397.12,5.333,256,5.333z M256,485.333C126.613,485.333,21.333,382.4,21.333,256S126.613,26.667,256,26.667S490.667,129.493,490.667,256 S385.387,485.333,256,485.333z"/><path d="M401.6,178.453c-4.8-3.733-11.52-3.093-15.253,1.493L256,340.373L125.653,179.947c-3.733-4.587-10.453-5.227-15.04-1.493 s-5.227,10.453-1.493,15.04L247.787,364.16c3.733,4.587,10.453,5.227,15.04,1.6c0.533-0.427,1.067-0.96,1.6-1.6l138.667-170.667 C406.827,188.907,406.08,182.187,401.6,178.453z"/></svg></button>
+    <div class="tk-details__body" id="exportHelpBody" hidden data-i18n-html="exportHelpHtml"></div>
+  </div>
+  <div id="summaryPanel" class="rv-summary" role="status" tabindex="-1" hidden></div>
+  <div id="scannedUrl" class="rv-url" hidden></div>
+  <div id="resultsRoot" class="rv-results"></div>
+  <div id="emptyState" class="rv-empty" hidden data-i18n="emptyState"></div>
+</div>
+</main>
+<footer class="tk-footer">
+  <div data-i18n-html="footBuilt"></div>
+  <div data-i18n-html="footScans"></div>
+  <div><a href="https://github.com/VesperLab-A11Y/Vesper-Toolkit" target="_blank" rel="noopener" data-i18n="footSource">Source on GitHub</a> <a href="index.html" data-i18n="footAll">All bookmarklets &amp; tools</a></div>
+</footer>
 </body>
 </html>

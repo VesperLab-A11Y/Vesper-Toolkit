@@ -62,9 +62,9 @@
   <p class="vl-title__lead" data-i18n="lead">Small scripts you keep in your bookmarks bar. One click runs them on the page you are checking: no extension, no account, no data leaving your browser.</p>
 </div>
 <div class="tk-body">
-  <details class="tk-details">
-    <summary><span data-i18n="installSummary">How to install a bookmarklet?</span><svg class="tk-chev" width="16" height="16" viewBox="0 0 512 512" fill="currentColor" aria-hidden="true" focusable="false" style="display:block;flex:none"><path d="M256,5.333C114.88,5.333,0,117.76,0,256s114.88,250.667,256,250.667S512,394.24,512,256S397.12,5.333,256,5.333z M256,485.333C126.613,485.333,21.333,382.4,21.333,256S126.613,26.667,256,26.667S490.667,129.493,490.667,256 S385.387,485.333,256,485.333z"/><path d="M401.6,178.453c-4.8-3.733-11.52-3.093-15.253,1.493L256,340.373L125.653,179.947c-3.733-4.587-10.453-5.227-15.04-1.493 s-5.227,10.453-1.493,15.04L247.787,364.16c3.733,4.587,10.453,5.227,15.04,1.6c0.533-0.427,1.067-0.96,1.6-1.6l138.667-170.667 C406.827,188.907,406.08,182.187,401.6,178.453z"/></svg></summary>
-    <div class="tk-details__body" data-i18n-html="h_install-body"><p>A bookmarklet is a small script stored in a bookmark: it runs on the page you are currently on, and installs nothing in the browser.</p>
+  <div class="tk-details">
+    <button type="button" class="tk-disc-btn" id="disc-install" aria-expanded="false" aria-controls="panel-install"><span data-i18n="installSummary">How to install a bookmarklet?</span><svg class="tk-chev" width="16" height="16" viewBox="0 0 512 512" fill="currentColor" aria-hidden="true" focusable="false" style="display:block;flex:none"><path d="M256,5.333C114.88,5.333,0,117.76,0,256s114.88,250.667,256,250.667S512,394.24,512,256S397.12,5.333,256,5.333z M256,485.333C126.613,485.333,21.333,382.4,21.333,256S126.613,26.667,256,26.667S490.667,129.493,490.667,256 S385.387,485.333,256,485.333z"/><path d="M401.6,178.453c-4.8-3.733-11.52-3.093-15.253,1.493L256,340.373L125.653,179.947c-3.733-4.587-10.453-5.227-15.04-1.493 s-5.227,10.453-1.493,15.04L247.787,364.16c3.733,4.587,10.453,5.227,15.04,1.6c0.533-0.427,1.067-0.96,1.6-1.6l138.667-170.667 C406.827,188.907,406.08,182.187,401.6,178.453z"/></svg></button>
+    <div class="tk-details__body" id="panel-install" hidden data-i18n-html="h_install-body"><p>A bookmarklet is a small script stored in a bookmark: it runs on the page you are currently on, and installs nothing in the browser.</p>
 <p class="tk-sub">By dragging</p>
 <ol>
 <li>Show your bookmarks bar: <code>Cmd+Shift+B</code> (macOS) or <code>Ctrl+Shift+B</code></li>
@@ -80,7 +80,7 @@
 <p><strong>If nothing happens:</strong> open the console (<code>Cmd+Option+I</code> on macOS, <code>Ctrl+Shift+I</code> on Windows, Console tab) before clicking. A <em>"Content Security Policy"</em> message means the site forbids running external scripts, and no bookmarklet can get around that. Reports open in a new tab: if your browser blocks pop-ups, allow them for the site you are checking.</p>
 <p><strong>Sonar is the exception.</strong> The others are pure JavaScript and run entirely inside the page. Sonar opens a panel in an iframe loaded over HTTPS, so it will not work on a page served from <code>file://</code> or plain HTTP: the browser blocks the mixed or local content.</p>
 <p>Every bookmarklet's full, unminified source is linked next to it. A bookmarklet runs arbitrary JavaScript on any page you click it on, so read it before you install it.</p></div>
-  </details>
+  </div>
   <div id="tools">
     <section class="tk-group" aria-labelledby="g-scans">
       <h2 id="g-scans" data-i18n="g_scans_t">Automated scans</h2>
@@ -99,9 +99,9 @@
         <div class="tk-status" role="status"></div>
       </article>
       </div>
-      <details class="tk-details tk-details--inner">
-        <summary><span data-i18n="targetedSummary">How do I run a targeted scan?</span><svg class="tk-chev" width="16" height="16" viewBox="0 0 512 512" fill="currentColor" aria-hidden="true" focusable="false" style="display:block;flex:none"><path d="M256,5.333C114.88,5.333,0,117.76,0,256s114.88,250.667,256,250.667S512,394.24,512,256S397.12,5.333,256,5.333z M256,485.333C126.613,485.333,21.333,382.4,21.333,256S126.613,26.667,256,26.667S490.667,129.493,490.667,256 S385.387,485.333,256,485.333z"/><path d="M401.6,178.453c-4.8-3.733-11.52-3.093-15.253,1.493L256,340.373L125.653,179.947c-3.733-4.587-10.453-5.227-15.04-1.493 s-5.227,10.453-1.493,15.04L247.787,364.16c3.733,4.587,10.453,5.227,15.04,1.6c0.533-0.427,1.067-0.96,1.6-1.6l138.667-170.667 C406.827,188.907,406.08,182.187,401.6,178.453z"/></svg></summary>
-        <div class="tk-details__body" data-i18n-html="h_targeted-help"><p>By default, <strong>🦇 AC Scan</strong> analyses the whole page. That is often too much: on a real site you get hundreds of violations, most of them from the header, the footer, or a third party widget you are not looking at. A targeted scan narrows the analysis to one area.</p>
+      <div class="tk-details tk-details--inner">
+        <button type="button" class="tk-disc-btn" id="disc-targeted" aria-expanded="false" aria-controls="panel-targeted"><span data-i18n="targetedSummary">How do I run a targeted scan?</span><svg class="tk-chev" width="16" height="16" viewBox="0 0 512 512" fill="currentColor" aria-hidden="true" focusable="false" style="display:block;flex:none"><path d="M256,5.333C114.88,5.333,0,117.76,0,256s114.88,250.667,256,250.667S512,394.24,512,256S397.12,5.333,256,5.333z M256,485.333C126.613,485.333,21.333,382.4,21.333,256S126.613,26.667,256,26.667S490.667,129.493,490.667,256 S385.387,485.333,256,485.333z"/><path d="M401.6,178.453c-4.8-3.733-11.52-3.093-15.253,1.493L256,340.373L125.653,179.947c-3.733-4.587-10.453-5.227-15.04-1.493 s-5.227,10.453-1.493,15.04L247.787,364.16c3.733,4.587,10.453,5.227,15.04,1.6c0.533-0.427,1.067-0.96,1.6-1.6l138.667-170.667 C406.827,188.907,406.08,182.187,401.6,178.453z"/></svg></button>
+        <div class="tk-details__body" id="panel-targeted" hidden data-i18n-html="h_targeted-help"><p>By default, <strong>🦇 AC Scan</strong> analyses the whole page. That is often too much: on a real site you get hundreds of violations, most of them from the header, the footer, or a third party widget you are not looking at. A targeted scan narrows the analysis to one area.</p>
 <p class="tk-sub">Method 1: with the selector picker (recommended)</p>
 <ol>
 <li>Click the <strong>🦇 CSS Selector</strong> bookmarklet</li>
@@ -127,7 +127,7 @@
 <pre tabindex="0">axe.run({ exclude: [['#cookie-banner'], ['#chat-widget']] })
   .then(r =&gt; console.log(r.violations));</pre>
 <p>Either way, copy the object from the console (right-click the result &rsaquo; <em>Copy object</em>) and paste it into the <a href="scan-results.html">Scan Viewer</a>.</p></div>
-      </details>
+      </div>
     </section>
   <section class="tk-viewer" aria-labelledby="viewer-title">
     <div>
