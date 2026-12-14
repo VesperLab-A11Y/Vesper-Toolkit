@@ -4,6 +4,10 @@
 (function () {
   'use strict';
   try {
+    // Noyau commun des annexes (source unique : tools/annexe/annexe-core.js), inclus au build.
+//@include tools/annexe/annexe-core.js
+    var VA = vesperAnnexeFactory();
+
     // Évite d'activer l'outil deux fois de suite si on reclique sur le favori pendant qu'il tourne déjà.
     if (window.__vlPicking) {
       return;
@@ -18,7 +22,7 @@
     var overlay, badge, prevCursor;
 
     // getComputedStyle peut renvoyer n'importe quel espace de couleur CSS moderne (oklch(),
-    // lab(), hsl()...), pas seulement rgb()/rgba() — les palettes Vesper Lab elles-mêmes sont
+    // lab(), hsl()...), pas seulement rgb()/rgba(), les palettes Vesper Lab elles-mêmes sont
     // en oklch(). Relire la chaîne fillStyle après coup ne suffit pas : certains moteurs la
     // renvoient telle quelle sans la convertir (ex. "oklch(...)" reste "oklch(...)"). Il faut
     // vraiment dessiner un pixel avec cette couleur et relire sa valeur RVB effective.
@@ -74,7 +78,7 @@
     }
 
     function verdictRow(label, pass) {
-      return '<span style="color:' + (pass ? '#A6CA93' : '#F0A9A2') + '">' +
+      return '<span style="color:' + (pass ? 'oklch(0.83 0.055 128)' : '#F0A9A2') + '">' +
         (pass ? '✓ PASS' : '✗ FAIL') + '</span> ' + label;
     }
 
@@ -96,6 +100,92 @@
       return el.tagName.toLowerCase() + cls;
     }
 
+    function esc(v) {
+      return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+      });
+    }
+
+    // Couleur RVB (0 à 255, éventuellement décimale) en code hexadécimal #RRGGBB.
+    function hexOf(rgb) {
+      function h(n) { var v = Math.max(0, Math.min(255, Math.round(n))).toString(16); return v.length < 2 ? '0' + v : v; }
+      return ('#' + h(rgb.r) + h(rgb.g) + h(rgb.b)).toUpperCase();
+    }
+
+    // Sélecteur CSS lisible pour retrouver l'élément (id unique, sinon chemin avec nth-of-type).
+    function selectorOf(el) {
+      var parts = [];
+      var node = el;
+      while (node && node.nodeType === 1 && node !== document.documentElement) {
+        if (node.id && document.querySelectorAll('#' + CSS.escape(node.id)).length === 1) {
+          parts.unshift('#' + CSS.escape(node.id));
+          break;
+        }
+        var part = node.tagName.toLowerCase();
+        var sibs = Array.prototype.filter.call(node.parentElement.children, function (c) { return c.tagName === node.tagName; });
+        if (sibs.length > 1) part += ':nth-of-type(' + (Array.prototype.indexOf.call(sibs, node) + 1) + ')';
+        parts.unshift(part);
+        node = node.parentElement;
+      }
+      return parts.join(' > ');
+    }
+
+    // Les paires mesurées s'accumulent tant que la page reste ouverte, pour produire une seule annexe.
+    window.__vlContrastPairs = window.__vlContrastPairs || [];
+    var pairs = window.__vlContrastPairs;
+
+    function buildAnnex() {
+      var rows = pairs.map(function (p) {
+        var need = p.isLarge ? 3 : 4.5;
+        var status = p.ratio >= need ? 'pass' : 'fail';
+        return { status: status, cells: {
+          fg: { hex: p.fg },
+          bg: { hex: p.bg },
+          ratio: p.ratio,
+          size: p.size,
+          aa: p.aa ? 'Pass' : 'Fail',
+          aaa: p.aaa ? 'Pass' : 'Fail',
+          wcag: '1.4.3, 1.4.6',
+          textEl: p.textSel,
+          bgEl: p.bgSel
+        } };
+      });
+      var failing = rows.filter(function (r) { return r.status === 'fail'; }).length;
+      return VA.create({
+        lang: 'en',
+        tool: { slug: 'contrast-picker', name: 'Contrast', url: 'https://toolkit.vesperlab.dev/#tool-contrast', build: '2026-12' },
+        page: { url: location.href, title: document.title, lang: document.documentElement.lang || '', scannedAt: new Date().toISOString() },
+        title: 'Contrast: ' + location.hostname,
+        summary: [
+          { id: 'pairs', label: 'pairs measured', value: rows.length },
+          { id: 'fail', label: 'below AA', value: failing, status: failing ? 'fail' : undefined }
+        ],
+        tables: [{ id: 'pairs', title: 'Colour pairs (' + rows.length + ')', columns: [
+          { id: 'fg', label: 'Text colour', type: 'color' },
+          { id: 'bg', label: 'Background', type: 'color' },
+          { id: 'ratio', label: 'Ratio', type: 'number', digits: 2 },
+          { id: 'size', label: 'Text size', type: 'text' },
+          { id: 'aa', label: 'AA', type: 'text' },
+          { id: 'aaa', label: 'AAA', type: 'text' },
+          { id: 'wcag', label: 'WCAG', type: 'wcag' },
+          { id: 'textEl', label: 'Text element', type: 'code' },
+          { id: 'bgEl', label: 'Background element', type: 'code' }
+        ], rows: rows }],
+        notes: ['Ratios use the WCAG 2.x formula. The AA result uses the 3:1 threshold for large text and 4.5:1 for normal text, from the size detected on the page. For a UI component or an icon, the threshold is 3:1 (criterion 1.4.11).']
+      });
+    }
+
+    function save(text, type, ext) {
+      var url = URL.createObjectURL(new Blob([text], { type: type }));
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = 'annexe-contrast-' + location.hostname.replace(/[^a-z0-9.-]/gi, '-') + '-' + new Date().toISOString().slice(0, 10) + ext;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function () { URL.revokeObjectURL(url); }, 10000);
+    }
+
     function swatch(rgb) {
       return '<span style="display:inline-block;width:10px;height:10px;border-radius:2px;' +
         'border:1px solid rgba(237,231,218,.3);background:rgb(' + Math.round(rgb.r) + ',' +
@@ -106,6 +196,14 @@
     function buildPanel(textEl, bgEl) {
       var textColor = parseColor(getComputedStyle(textEl).color);
       var bgColor = effectiveBackground(bgEl);
+      // Un texte semi-transparent se compose sur le fond avant de mesurer.
+      if (textColor && textColor.a < 1) {
+        textColor = {
+          r: textColor.r * textColor.a + bgColor.r * (1 - textColor.a),
+          g: textColor.g * textColor.a + bgColor.g * (1 - textColor.a),
+          b: textColor.b * textColor.a + bgColor.b * (1 - textColor.a)
+        };
+      }
       var ratio = contrastRatio(textColor, bgColor);
 
       var fontSizePx = parseFloat(getComputedStyle(textEl).fontSize) || 0;
@@ -121,13 +219,13 @@
       panel.setAttribute('role', 'dialog');
       panel.setAttribute('aria-label', 'Contrast result');
       panel.style.cssText = 'position:fixed;top:24px;right:24px;width:min(400px,92vw);' +
-        'max-height:86vh;z-index:2147483647;background:#100F0D;border:1px solid #A6CA93;' +
+        'max-height:86vh;z-index:2147483647;background:oklch(0.145 0.008 150);border:1px solid oklch(0.83 0.055 128);' +
         'border-radius:12px;box-shadow:0 18px 48px rgba(0,0,0,.55);display:flex;flex-direction:column;' +
-        'overflow:hidden;font:14px/1.5 system-ui,Arial,sans-serif;color:#EDE7DA';
+        'overflow:hidden;font:14px/1.5 system-ui,Arial,sans-serif;color:oklch(0.93 0.018 85)';
 
       var bar = document.createElement('div');
       bar.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:12px;' +
-        'padding:8px 10px;background:#191714;border-bottom:1px solid rgba(237,231,218,.16)';
+        'padding:8px 10px;background:oklch(0.195 0.01 150);border-bottom:1px solid rgba(237,231,218,.16)';
       bar.innerHTML = '<span style="font-weight:700;letter-spacing:.04em">CONTRAST</span>';
       var closeBtn = document.createElement('button');
       closeBtn.type = 'button';
@@ -145,23 +243,23 @@
         var d = document.createElement('div');
         d.style.cssText = 'margin-bottom:10px';
         d.innerHTML = '<div style="font-size:.74rem;text-transform:uppercase;letter-spacing:.07em;' +
-          'color:#A6CA93;margin-bottom:2px">' + label + '</div><div style="font-size:.92rem">' + value + '</div>';
+          'color:oklch(0.83 0.055 128);margin-bottom:2px">' + label + '</div><div style="font-size:.92rem">' + value + '</div>';
         return d;
       }
 
       var ratioBox = document.createElement('div');
-      ratioBox.style.cssText = 'margin-bottom:12px;padding:10px 12px;background:#191714;border-radius:8px;' +
+      ratioBox.style.cssText = 'margin-bottom:12px;padding:10px 12px;background:oklch(0.195 0.01 150);border-radius:8px;' +
         'border:1px solid rgba(237,231,218,.14);text-align:center';
-      ratioBox.innerHTML = '<div style="font-size:1.6rem;font-weight:700;color:#A6CA93">' +
+      ratioBox.innerHTML = '<div style="font-size:1.6rem;font-weight:700;color:oklch(0.83 0.055 128)">' +
         ratio.toFixed(2) + ':1</div><div style="font-size:.78rem;opacity:.7">contrast ratio</div>';
       body.appendChild(ratioBox);
 
       body.appendChild(row('Picked elements',
-        swatch(textColor) + 'Text: ' + describeEl(textEl) + '<br>' +
-        swatch(bgColor) + 'Background: ' + describeEl(bgEl)));
+        swatch(textColor) + 'Text: ' + esc(describeEl(textEl)) + ' <code>' + hexOf(textColor) + '</code><br>' +
+        swatch(bgColor) + 'Background: ' + esc(describeEl(bgEl)) + ' <code>' + hexOf(bgColor) + '</code>'));
 
       body.appendChild(row('Detected text size', fontSizePx.toFixed(1) + 'px' + (isBold ? ' bold' : '') +
-        ' — treated as ' + (isLarge ? 'LARGE' : 'normal') + ' text'));
+        ', treated as ' + (isLarge ? 'LARGE' : 'normal') + ' text'));
 
       body.appendChild(row('Normal text',
         verdictRow('AA (4.5:1)', aaNormal) + '<br>' + verdictRow('AAA (7:1)', aaaNormal)));
@@ -174,16 +272,64 @@
         'icon rather than text, the relevant threshold is 3:1 regardless of size (criterion 1.4.11).';
       body.appendChild(note);
 
+      // Enregistre la paire (une seule fois si on mesure deux fois la même).
+      var pair = {
+        fg: hexOf(textColor), bg: hexOf(bgColor), ratio: ratio, isLarge: isLarge,
+        size: fontSizePx.toFixed(1) + ' px' + (isBold ? ' bold' : '') + (isLarge ? ', large text' : ', normal text'),
+        aa: isLarge ? aaLarge : aaNormal, aaa: isLarge ? aaaLarge : aaaNormal,
+        textSel: selectorOf(textEl), bgSel: selectorOf(bgEl)
+      };
+      var known = pairs.some(function (q) { return q.fg === pair.fg && q.bg === pair.bg && q.textSel === pair.textSel && q.bgSel === pair.bgSel; });
+      if (!known) { pairs.push(pair); }
+
       var pickAgain = document.createElement('button');
       pickAgain.type = 'button';
       pickAgain.textContent = 'Pick again';
-      pickAgain.style.cssText = 'margin-top:12px;width:100%;background:transparent;border:1px solid #A6CA93;' +
-        'color:#A6CA93;border-radius:8px;padding:9px;font:700 .85rem/1 system-ui,Arial,sans-serif;cursor:pointer';
+      pickAgain.style.cssText = 'margin-top:12px;width:100%;background:transparent;border:1px solid oklch(0.83 0.055 128);' +
+        'color:oklch(0.83 0.055 128);border-radius:8px;padding:9px;font:700 .85rem/1 system-ui,Arial,sans-serif;cursor:pointer';
       pickAgain.onclick = function () {
         panel.remove();
         startPicking();
       };
       body.appendChild(pickAgain);
+
+      // Export : toutes les paires mesurées depuis le chargement de la page.
+      var exportBox = document.createElement('div');
+      exportBox.style.cssText = 'margin-top:12px;padding-top:10px;border-top:1px solid rgba(237,231,218,.16)';
+      var count = document.createElement('div');
+      count.style.cssText = 'font-size:.8rem;opacity:.8;margin-bottom:6px';
+      count.textContent = pairs.length + ' pair(s) measured on this page.';
+      var exportRow = document.createElement('div');
+      exportRow.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap';
+      var exportStatus = document.createElement('div');
+      exportStatus.setAttribute('role', 'status');
+      exportStatus.style.cssText = 'font-size:.8rem;margin-top:6px;min-height:1.2em';
+      function exportBtn(label, fn) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.textContent = label;
+        b.style.cssText = 'background:transparent;border:1px solid oklch(0.83 0.055 128);color:oklch(0.83 0.055 128);border-radius:6px;' +
+          'padding:0 10px;height:28px;font:700 12px/1 system-ui,Arial,sans-serif;cursor:pointer';
+        b.onclick = fn;
+        exportRow.appendChild(b);
+      }
+      exportBtn('Appendix (HTML)', function () {
+        save(VA.toDocument(buildAnnex()), 'text/html;charset=utf-8', '.html');
+        exportStatus.textContent = 'Appendix downloaded (HTML). Add it to your audit in Vesper Auditor, Annexes tab.';
+      });
+      exportBtn('Appendix (JSON, for Auditor)', function () {
+        save(JSON.stringify(buildAnnex(), null, 2), 'application/json', '.vesper-annexe.json');
+        exportStatus.textContent = 'Appendix downloaded (JSON, vesper-annexe format).';
+      });
+      exportBtn('Clear pairs', function () {
+        pairs.length = 0;
+        count.textContent = '0 pair(s) measured on this page.';
+        exportStatus.textContent = 'Pairs cleared.';
+      });
+      exportBox.appendChild(count);
+      exportBox.appendChild(exportRow);
+      exportBox.appendChild(exportStatus);
+      body.appendChild(exportBox);
 
       panel.appendChild(bar);
       panel.appendChild(body);
@@ -209,22 +355,22 @@
 
       overlay = document.createElement('div');
       overlay.style.cssText = 'position:fixed;pointer-events:none;z-index:2147483647;' +
-        'border:2px solid #A6CA93;background:rgba(166,202,147,0.18);display:none;';
+        'border:2px solid oklch(0.83 0.055 128);background:rgba(166,202,147,0.18);display:none;';
       document.body.appendChild(overlay);
 
       badge = document.createElement('div');
       badge.style.cssText = 'position:fixed;pointer-events:none;z-index:2147483647;' +
-        'background:#100F0D;color:#EDE7DA;font:12px monospace;padding:4px 8px;border-radius:4px;' +
+        'background:oklch(0.145 0.008 150);color:oklch(0.93 0.018 85);font:12px monospace;padding:4px 8px;border-radius:4px;' +
         'display:none;max-width:80vw;white-space:nowrap;';
       document.body.appendChild(badge);
 
       // Bannière fixe, toujours visible dès l'activation : sans elle, tant que la souris n'a pas
       // bougé sur la page (ex. juste après un clic depuis la barre de favoris), rien à l'écran ne
-      // montre que l'outil est armé — seul le curseur change, ce qui passe facilement inaperçu.
+      // montre que l'outil est armé, seul le curseur change, ce qui passe facilement inaperçu.
       var banner = document.createElement('div');
       banner.setAttribute('role', 'status');
       banner.style.cssText = 'position:fixed;top:16px;left:16px;z-index:2147483647;' +
-        'background:#100F0D;color:#EDE7DA;border:1px solid #A6CA93;border-radius:10px;' +
+        'background:oklch(0.145 0.008 150);color:oklch(0.93 0.018 85);border:1px solid oklch(0.83 0.055 128);border-radius:10px;' +
         'padding:9px 14px;font:13px/1.4 system-ui,Arial,sans-serif;box-shadow:0 12px 32px rgba(0,0,0,.5);' +
         'max-width:280px';
       document.body.appendChild(banner);
@@ -233,25 +379,25 @@
       document.documentElement.style.cursor = 'crosshair';
 
       function stepLabel() {
-        return step === 1 ? 'Step 1/2 — click the TEXT' : 'Step 2/2 — click the BACKGROUND';
+        return step === 1 ? 'Step 1/2: click the TEXT' : 'Step 2/2: click the BACKGROUND';
       }
 
       function renderBanner() {
-        banner.innerHTML = '<strong style="color:#A6CA93">' + stepLabel() + '</strong><br>' +
+        banner.innerHTML = '<strong style="color:oklch(0.83 0.055 128)">' + stepLabel() + '</strong><br>' +
           '<span style="opacity:.7">Esc to cancel</span>';
       }
       renderBanner();
 
       // Étape TEXTE : si le clic tombe sur un conteneur sans texte direct (son padding, par
       // exemple), on reste sur l'étape au lieu de lire silencieusement une couleur héritée qui
-      // n'appartient pas au texte visible — ça évite un faux verdict "correct".
+      // n'appartient pas au texte visible, ça évite un faux verdict "correct".
       function flashNoText() {
         banner.innerHTML = '<strong style="color:#F0A9A2">No direct text here</strong><br>' +
           '<span style="opacity:.85">Click the letters themselves, not the space around them.</span>';
         overlay.style.borderColor = '#F0A9A2';
         setTimeout(function () {
           renderBanner();
-          overlay.style.borderColor = '#A6CA93';
+          overlay.style.borderColor = 'oklch(0.83 0.055 128)';
         }, 1100);
       }
 
@@ -275,7 +421,7 @@
         overlay.style.top = r.top + 'px';
         overlay.style.width = r.width + 'px';
         overlay.style.height = r.height + 'px';
-        badge.textContent = stepLabel() + ' — ' + el.tagName.toLowerCase();
+        badge.textContent = stepLabel() + ', ' + el.tagName.toLowerCase();
         badge.style.display = 'block';
         badge.style.left = Math.max(0, r.left) + 'px';
         badge.style.top = Math.max(0, r.top - 24) + 'px';

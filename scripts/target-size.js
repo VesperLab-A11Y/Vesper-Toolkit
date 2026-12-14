@@ -8,6 +8,10 @@
 (function () {
   'use strict';
   try {
+    // Noyau commun des annexes (source unique : tools/annexe/annexe-core.js), inclus au build.
+//@include tools/annexe/annexe-core.js
+    var VA = vesperAnnexeFactory();
+
     var existing = document.getElementById('vl-targetsize-root');
     if (existing) {
       existing.remove();
@@ -97,7 +101,7 @@
       return items;
     }
 
-    var COLORS = { fail: '#F0A9A2', spacing: '#E5BE7D', aa: '#C6B2ED', ok: '#A6CA93', inline: '#8a8579' };
+    var COLORS = { fail: '#F0A9A2', spacing: '#E5BE7D', aa: '#C6B2ED', ok: 'oklch(0.83 0.055 128)', inline: '#8a8579' };
     var LABELS = {
       fail: 'Under 24 px, fails 2.5.8',
       spacing: 'Under 24 px but spaced, passes 2.5.8',
@@ -117,14 +121,14 @@
     panel.setAttribute('role', 'dialog');
     panel.setAttribute('aria-label', 'Target size results');
     panel.style.cssText = 'position:fixed;top:24px;right:24px;width:min(400px,92vw);max-height:min(620px,86vh);' +
-      'z-index:2147483647;background:#100F0D;border:1px solid #A6CA93;border-radius:12px;' +
+      'z-index:2147483647;background:oklch(0.145 0.008 150);border:1px solid oklch(0.83 0.055 128);border-radius:12px;' +
       'box-shadow:0 18px 48px rgba(0,0,0,.55);display:flex;flex-direction:column;overflow:hidden;' +
-      'font:14px/1.5 system-ui,Arial,sans-serif;color:#EDE7DA';
+      'font:14px/1.5 system-ui,Arial,sans-serif;color:oklch(0.93 0.018 85)';
     root.appendChild(panel);
 
     var bar = document.createElement('div');
     bar.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:12px;' +
-      'padding:8px 10px;background:#191714;border-bottom:1px solid rgba(237,231,218,.16)';
+      'padding:8px 10px;background:oklch(0.195 0.01 150);border-bottom:1px solid rgba(237,231,218,.16)';
     bar.innerHTML = '<span style="font-weight:700;letter-spacing:.04em">TARGET SIZE</span>';
     var actions = document.createElement('div');
     actions.style.cssText = 'display:flex;align-items:center;gap:8px';
@@ -134,7 +138,7 @@
       b.type = 'button';
       b.textContent = label;
       if (aria) b.setAttribute('aria-label', aria);
-      b.style.cssText = 'background:transparent;border:1px solid #A6CA93;color:#A6CA93;border-radius:6px;' +
+      b.style.cssText = 'background:transparent;border:1px solid oklch(0.83 0.055 128);color:oklch(0.83 0.055 128);border-radius:6px;' +
         'padding:0 10px;height:28px;font:700 12px/1 system-ui,Arial,sans-serif;cursor:pointer';
       return b;
     }
@@ -155,16 +159,16 @@
     panel.appendChild(body);
 
     var foot = document.createElement('div');
-    foot.style.cssText = 'padding:8px 12px;border-top:1px solid rgba(237,231,218,.16);background:#191714';
+    foot.style.cssText = 'padding:8px 12px;border-top:1px solid rgba(237,231,218,.16);background:oklch(0.195 0.01 150)';
     var footBtns = document.createElement('div');
     footBtns.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap';
-    var jsonBtn = smallBtn('Copy as JSON');
-    var annexBtn = smallBtn('Create as appendix');
+    var htmlBtn = smallBtn('Appendix (HTML)');
+    var jsonBtn = smallBtn('Appendix (JSON, for Auditor)');
+    footBtns.appendChild(htmlBtn);
     footBtns.appendChild(jsonBtn);
-    footBtns.appendChild(annexBtn);
     var exportStatus = document.createElement('div');
     exportStatus.setAttribute('role', 'status');
-    exportStatus.style.cssText = 'font-size:.8rem;color:#C6B2ED;margin-top:6px;min-height:1.2em';
+    exportStatus.style.cssText = 'font-size:.8rem;color:oklch(0.93 0.018 85);margin-top:6px;min-height:1.2em';
     foot.appendChild(footBtns);
     foot.appendChild(exportStatus);
     panel.appendChild(foot);
@@ -224,7 +228,7 @@
           btn.style.cssText = 'display:block;width:100%;text-align:left;background:transparent;' +
             'border:1px solid rgba(237,231,218,.14);border-left:4px solid ' + COLORS[it.status] + ';' +
             'border-radius:6px;padding:7px 9px;margin-bottom:5px;font:13px/1.4 system-ui,Arial,sans-serif;' +
-            'color:#EDE7DA;cursor:pointer';
+            'color:oklch(0.93 0.018 85);cursor:pointer';
           var span = document.createElement('span');
           span.style.opacity = '.7';
           span.textContent = it.w + ' × ' + it.h + ' px ';
@@ -236,7 +240,7 @@
 
       if (counts.fail + counts.spacing + counts.aa === 0) {
         var none = document.createElement('div');
-        none.style.cssText = 'color:#A6CA93;font-size:.85rem';
+        none.style.cssText = 'color:oklch(0.83 0.055 128);font-size:.85rem';
         none.textContent = 'Every target measured is 44 px or more.';
         body.appendChild(none);
       }
@@ -272,110 +276,64 @@
       return html.length > 300 ? html.slice(0, 300) + '…' : html;
     }
 
-    // Seuls les échecs sont exportés : sous 24 px sans exception d'espacement (2.5.8, AA), et
-    // de 24 à 43 px (2.5.5, AAA, signalé « minor » pour que l'Auditor le distingue).
-    function buildJson() {
-      var rules = {
-        fail: { id: 'target-size-under-24', impact: 'serious', wcag: 'wcag258', help: 'Target is smaller than 24 by 24 CSS pixels and has no spacing exception (WCAG 2.5.8, AA)', helpUrl: 'https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html', msg: 'Make the target at least 24 by 24 CSS pixels, or space it so a 24 px circle centred on it touches no other target.' },
-        aa: { id: 'target-size-under-44', impact: 'minor', wcag: 'wcag255', help: 'Target is smaller than 44 by 44 CSS pixels (WCAG 2.5.5, AAA)', helpUrl: 'https://www.w3.org/WAI/WCAG22/Understanding/target-size-enhanced.html', msg: 'Make the target at least 44 by 44 CSS pixels.' }
-      };
-      var violations = [];
-      ['fail', 'aa'].forEach(function (k) {
-        var nodes = lastItems.filter(function (it) { return it.status === k; }).map(function (it) {
-          return { html: snippetOf(it.el), target: [selectorOf(it.el)], failureSummary: 'Fix the following:\n  ' + it.w + ' x ' + it.h + ' px. ' + rules[k].msg };
-        });
-        if (nodes.length) {
-          violations.push({ id: rules[k].id, impact: rules[k].impact, description: rules[k].help, help: rules[k].help, helpUrl: rules[k].helpUrl, tags: [rules[k].wcag], nodes: nodes });
-        }
-      });
-      return JSON.stringify({ violations: violations, passes: [], url: location.href, timestamp: new Date().toISOString() });
-    }
-
     function say(msg) { exportStatus.textContent = msg; }
 
-    function fallbackCopy(text, done, fail) {
-      try {
-        var ta = document.createElement('textarea');
-        ta.value = text;
-        ta.style.cssText = 'position:fixed;opacity:0';
-        document.body.appendChild(ta);
-        ta.select();
-        var ok = document.execCommand('copy');
-        document.body.removeChild(ta);
-        if (ok) { done(); } else { fail(); }
-      } catch (e) { fail(); }
-    }
-
-    jsonBtn.onclick = function () {
-      var text = buildJson();
-      var done = function () { say('JSON copied. Paste it into Auditor the same way as an AC Scan result.'); };
-      var fail = function () { say('Copy failed. Use Create as appendix instead.'); };
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(done, function () { fallbackCopy(text, done, fail); });
-      } else {
-        fallbackCopy(text, done, fail);
-      }
-    };
-
-    // Annexe HTML autonome : même gabarit et même bandeau de provenance que Link / Image / Label Scan,
-    // pour que Vesper Auditor la reconnaisse (titre proposé, lien vers la page scannée).
-    function buildAppendixHtml() {
-      var when = new Date().toISOString().slice(0, 10);
-      var symbols = { fail: '◆', spacing: '▲', aa: '▲' };
-      var shown = lastItems.filter(function (it) { return it.status === 'fail' || it.status === 'spacing' || it.status === 'aa'; })
-        .sort(function (a, b) {
-          var order = { fail: 0, spacing: 1, aa: 2 };
-          return order[a.status] - order[b.status] || Math.min(a.w, a.h) - Math.min(b.w, b.h);
-        });
+    // Annexe « vesper-annexe » v1 : une ligne par cible à revoir (échec, exception d'espacement,
+    // 24 à 43 px). Les cibles à 44 px et plus, et les liens en ligne, ne sont comptés que dans le résumé.
+    function buildAnnex() {
+      var STATUS = { fail: 'fail', spacing: 'warn', aa: 'info' };
+      var WCAG = { fail: '2.5.8', spacing: '2.5.8', aa: '2.5.5' };
+      var order = { fail: 0, spacing: 1, aa: 2 };
+      var shown = lastItems.filter(function (it) { return order[it.status] !== undefined; })
+        .sort(function (a, b) { return order[a.status] - order[b.status] || Math.min(a.w, a.h) - Math.min(b.w, b.h); });
       var rows = shown.map(function (it) {
-        return '<tr><td><span class="sev ' + it.status + '">' + symbols[it.status] + ' ' + esc(LABELS[it.status]) + '</span></td>' +
-          '<td>' + it.w + ' × ' + it.h + ' px</td><td>' + esc(describe(it.el)) + '</td>' +
-          '<td><code>' + esc(selectorOf(it.el)) + '</code>' +
-          '<details class="vl-snip"><summary>Code snippet</summary><pre><code>' + esc(snippetOf(it.el)) + '</code></pre></details></td></tr>';
-      }).join('');
-      var legend = ['fail', 'spacing', 'aa', 'ok', 'inline'].map(function (k) {
-        return '<li><strong>' + lastCounts[k] + '</strong> ' + esc(LABELS[k]) + '</li>';
-      }).join('');
-      var css = ':root{--bg:#FFFDF8;--surf:#F7F1E9;--ink:#1B1712;--muted:#4A4238;--line:#B9AF9F;--accent:#3E5230;--link:#3E5230}' +
-        '@media (prefers-color-scheme:dark){:root{--bg:#100F0D;--surf:#191714;--ink:#EDE7DA;--muted:#A9A091;--line:rgba(237,231,218,.25);--accent:#A6CA93;--link:#A6CA93}}' +
-        '*{box-sizing:border-box}body{margin:0;padding:0 20px 50px;font-family:"Noto Sans",Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.55}' +
-        'a{color:var(--link)}:focus-visible{outline:2px solid var(--accent);outline-offset:3px}' +
-        'header,main,footer{max-width:1100px;margin:0 auto}header{padding:32px 0 10px;text-align:center}' +
-        'h1{font-family:"Noto Serif",Georgia,serif;font-size:1.6rem;margin:0 0 6px}.intro,.vl-prov{color:var(--muted);font-size:.9rem;max-width:760px;margin:6px auto}' +
-        'ul.legend{list-style:none;padding:0;margin:16px 0}ul.legend li{margin:4px 0}' +
-        'table{border-collapse:collapse;width:100%;margin-top:14px}caption{font-weight:700;text-align:left;margin-bottom:8px}' +
-        'th,td{padding:9px;border:1px solid var(--line);vertical-align:top;text-align:left;font-size:.85rem}th{background:#4E6C3B;color:#F4EFE2}' +
-        '.sev{font-weight:700;white-space:nowrap}code{font-family:Menlo,Consolas,monospace;font-size:.78rem;word-break:break-all}' +
-        '.vl-snip{margin-top:8px}.vl-snip>summary{cursor:pointer;font-size:.78rem;font-weight:700}.vl-snip pre{margin:6px 0 0;white-space:pre-wrap;word-break:break-word}' +
-        'footer{margin-top:40px;padding-top:16px;border-top:1px solid var(--line);text-align:center;font-size:.78rem;color:var(--muted)}';
-      var page = '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">' +
-        '<title>Target Size, ' + esc(location.hostname) + '</title>' +
-        '<meta name="generator" content="Vesper Toolkit, Target Size"><meta name="vesper-tool" content="target-size">' +
-        '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif:wght@400;600;700&family=Noto+Sans:wght@400;600;700&display=swap">' +
-        '<style>' + css + '</style></head><body>' +
-        '<header><a href="https://vesperlab.dev/" target="_blank" rel="noopener">Vesper Lab <span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">(opens in a new tab)</span></a>' +
-        '<h1>Target Size</h1><p class="intro">Size of the interactive elements on the page, against WCAG 2.5.8 (24 by 24 CSS pixels, AA) and 2.5.5 (44 by 44, AAA).</p>' +
-        '<p class="vl-prov">Generated by <a href="https://toolkit.vesperlab.dev/#tool-target-size" target="_blank" rel="noopener">Target Size</a>, a bookmarklet from the ' +
-        '<a href="https://toolkit.vesperlab.dev/" target="_blank" rel="noopener">Vesper Toolkit</a> (free accessibility testing tools by Vesper Lab). Page scanned: ' +
-        '<a href="' + esc(location.href) + '" target="_blank" rel="noopener">' + esc(location.href) + '</a>, ' + when + '.</p></header>' +
-        '<main><h2>Summary</h2><ul class="legend">' + legend + '</ul>' +
-        (rows ? '<table><caption>Targets to review (' + shown.length + ')</caption><thead><tr><th scope="col">Status</th><th scope="col">Size</th><th scope="col">Element</th><th scope="col">Selector and code</th></tr></thead><tbody>' + rows + '</tbody></table>'
-          : '<p>Every target measured is 44 px or more.</p>') +
-        '<p class="intro">Native controls left at their default browser size are also exempt from 2.5.8 and are not flagged here. Measures are taken at the window size used during the scan.</p></main>' +
-        '<footer><div>Appendix from Target Size, <a href="https://toolkit.vesperlab.dev/" target="_blank" rel="noopener">Vesper Toolkit</a></div></footer></body></html>';
-      return page;
+        return { status: STATUS[it.status], cells: {
+          verdict: LABELS[it.status],
+          size: it.w + ' × ' + it.h + ' px',
+          el: describe(it.el),
+          wcag: WCAG[it.status],
+          selector: selectorOf(it.el),
+          html: snippetOf(it.el)
+        } };
+      });
+      return VA.create({
+        lang: 'en',
+        tool: { slug: 'target-size', name: 'Target Size', url: 'https://toolkit.vesperlab.dev/#tool-target-size', build: '2026-12' },
+        page: { url: location.href, title: document.title, lang: document.documentElement.lang || '', scannedAt: new Date().toISOString() },
+        title: 'Target Size: ' + location.hostname,
+        summary: ['fail', 'spacing', 'aa', 'ok', 'inline'].map(function (k) {
+          return { id: k, label: LABELS[k], value: lastCounts[k], status: k === 'fail' ? 'fail' : undefined };
+        }),
+        tables: [{ id: 'targets', title: 'Targets to review (' + shown.length + ')', columns: [
+          { id: 'verdict', label: 'Result', type: 'text' },
+          { id: 'size', label: 'Size', type: 'text' },
+          { id: 'el', label: 'Element', type: 'text' },
+          { id: 'wcag', label: 'WCAG', type: 'wcag' },
+          { id: 'selector', label: 'Selector', type: 'code' },
+          { id: 'html', label: 'HTML', type: 'code', collapse: true }
+        ], rows: rows }],
+        notes: ['Native controls left at their default browser size are also exempt from 2.5.8 and are not flagged here. Measures are taken at the window size used during the scan.']
+      });
     }
 
-    annexBtn.onclick = function () {
-      var url = URL.createObjectURL(new Blob([buildAppendixHtml()], { type: 'text/html;charset=utf-8' }));
+    function save(text, type, ext) {
+      var url = URL.createObjectURL(new Blob([text], { type: type }));
       var a = document.createElement('a');
       a.href = url;
-      a.download = 'annexe-target-size-' + location.hostname.replace(/[^a-z0-9.-]/gi, '-') + '-' + new Date().toISOString().slice(0, 10) + '.html';
+      a.download = 'annexe-target-size-' + location.hostname.replace(/[^a-z0-9.-]/gi, '-') + '-' + new Date().toISOString().slice(0, 10) + ext;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
       setTimeout(function () { URL.revokeObjectURL(url); }, 10000);
-      say('Appendix file downloaded. Add it to your audit in Vesper Auditor (Annexes tab).');
+    }
+
+    htmlBtn.onclick = function () {
+      save(VA.toDocument(buildAnnex()), 'text/html;charset=utf-8', '.html');
+      say('Appendix downloaded (HTML). Add it to your audit in Vesper Auditor, Annexes tab.');
+    };
+    jsonBtn.onclick = function () {
+      save(JSON.stringify(buildAnnex(), null, 2), 'application/json', '.vesper-annexe.json');
+      say('Appendix downloaded (JSON, vesper-annexe format).');
     };
 
     function teardown() {

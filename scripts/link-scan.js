@@ -1,46 +1,59 @@
 // Link Scan
 // Scans every link on the page and opens a standalone report in a new tab: accessible name,
 // destination, new-window behaviour, generic or duplicate labels.
-// The report is a fully self-contained HTML string (own CSS, own logo, own export logic) —
+// The report is a fully self-contained HTML string (own CSS, own logo, own export logic),
 // it doesn't depend on this repo being reachable, so it still works if the tab is opened offline.
 (function () {
   'use strict';
   try {
 
+    // --- Noyau commun des annexes (source unique : tools/annexe/annexe-core.js), inclus au build. ---
+//@include tools/annexe/annexe-core.js
+    var VA = vesperAnnexeFactory();
+
     // --- Styles for the report page itself (own tab) ---
-    var VL_CSS = ":root{--bg:#100F0D;--surface:#191714;--surface-raised:#221F1A;--line:rgba(237,231,218,0.16);--line-soft:rgba(237,231,218,0.12);--ink:#EDE7DA;--muted:#A9A091;--accent:#A6CA93;--accent-dark:#5A7D46;--accent-ink:#100F0D;--accent-light:#F0A9A2;--focus:#C6B2ED;--ok-ink:#A6CA93;--ok-bg:#182317;--warn-ink:#E5BE7D;--warn-bg:#2A2113;--err-ink:#F0A9A2;--err-bg:#2B1614;--serif:'Noto Serif',Georgia,\"Iowan Old Style\",\"Palatino Linotype\",serif;--sans:'Noto Sans',-apple-system,\"Segoe UI\",Roboto,Helvetica,Arial,sans-serif;--mono:\"SFMono-Regular\",Consolas,\"Liberation Mono\",Menlo,monospace}\n" +
+    var VL_CSS = "@font-face{font-family:'Noto Serif';font-weight:400;font-display:swap;src:url(https://toolkit.vesperlab.dev/assets/fonts/noto-serif-latin-400.woff2) format('woff2')}\n" +
+      "@font-face{font-family:'Noto Serif';font-weight:600;font-display:swap;src:url(https://toolkit.vesperlab.dev/assets/fonts/noto-serif-latin-600.woff2) format('woff2')}\n" +
+      "@font-face{font-family:'Noto Sans';font-weight:400;font-display:swap;src:url(https://toolkit.vesperlab.dev/assets/fonts/noto-sans-latin-400.woff2) format('woff2')}\n" +
+      "@font-face{font-family:'Noto Sans';font-weight:600;font-display:swap;src:url(https://toolkit.vesperlab.dev/assets/fonts/noto-sans-latin-600.woff2) format('woff2')}\n" +
+      "@font-face{font-family:'Noto Sans';font-weight:700;font-display:swap;src:url(https://toolkit.vesperlab.dev/assets/fonts/noto-sans-latin-700.woff2) format('woff2')}\n" +
+      "@font-face{font-family:'Noto Sans Mono';font-weight:400;font-display:swap;src:url(https://toolkit.vesperlab.dev/assets/fonts/noto-sans-mono-latin-400.woff2) format('woff2')}\n" +
+      ":root{color-scheme:dark light;--bg:oklch(0.145 0.008 150);--surface:oklch(0.195 0.01 150);--surface-raised:oklch(0.235 0.012 150);--line:rgba(233,223,200,0.18);--line-soft:rgba(233,223,200,0.14);--ink:oklch(0.93 0.018 85);--muted:oklch(0.72 0.02 85);--accent:oklch(0.83 0.055 128);--accent-ink:oklch(0.145 0.008 150);--head:oklch(0.44 0.05 128);--head-ink:oklch(0.93 0.018 85);--link:oklch(0.83 0.055 128);--focus:oklch(0.83 0.055 128);--ok-ink:oklch(0.83 0.055 128);--warn-ink:oklch(0.72 0.07 68);--warn-bg:oklch(0.27 0.052 68);--err-ink:oklch(0.865 0.068 25);--err-bg:oklch(0.335 0.1 25);--serif:'Noto Serif',Georgia,'Iowan Old Style','Palatino Linotype',serif;--sans:'Noto Sans',system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;--mono:'Noto Sans Mono',ui-monospace,SFMono-Regular,Consolas,Menlo,monospace}\n" +
+      "@media (prefers-color-scheme:light){:root{--bg:oklch(0.965 0.008 85);--surface:oklch(0.995 0.004 85);--surface-raised:oklch(1 0 0);--line:rgba(14,15,13,0.20);--line-soft:rgba(14,15,13,0.13);--ink:oklch(0.22 0.012 150);--muted:oklch(0.45 0.012 150);--accent:oklch(0.48 0.08 128);--accent-ink:oklch(0.99 0.004 85);--head:oklch(0.48 0.08 128);--head-ink:oklch(0.99 0.004 85);--link:oklch(0.44 0.08 128);--focus:oklch(0.40 0.08 128);--ok-ink:oklch(0.44 0.08 128);--warn-ink:oklch(0.44 0.082 68);--warn-bg:oklch(0.94 0.03 68);--err-ink:oklch(0.33 0.115 25);--err-bg:oklch(0.89 0.05 25)}}\n" +
       "*{box-sizing:border-box}\n" +
       "body{margin:0;padding:0 20px 50px;font-family:var(--sans);color:var(--ink);background:var(--bg);line-height:1.55}\n" +
-      "a{color:var(--accent-light)}\n" +
+      "a{color:var(--link)}\n" +
       ".vl-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}\n" +
       ":focus-visible{outline:2px solid var(--focus);outline-offset:3px;border-radius:3px}\n" +
-      "header.rep-header{max-width:1180px;margin:0 auto;padding:32px 0 10px;text-align:center}\n" +
-      "header.rep-header .brand-link{display:inline-block;margin-bottom:10px;font-family:var(--serif);font-size:.8rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent-light);text-decoration:none}\n" +
+      "header.rep-header{max-width:1180px;margin:0 auto;padding:32px 0 10px}\n" +
+      "header.rep-header .brand-link{display:inline-block;margin-bottom:10px;font-family:var(--serif);font-size:.8rem;letter-spacing:.14em;text-transform:uppercase;color:var(--link);text-decoration:none}\n" +
       "header.rep-header .brand-link:hover{text-decoration:underline}\n" +
-      "header.rep-header h1{font-family:var(--serif);font-size:1.6rem;margin:0 0 6px}\n" +
-      "header.rep-header p.intro{color:var(--muted);font-size:.9rem;max-width:680px;margin:0 auto}\n" +
+      "header.rep-header h1{font-family:var(--serif);font-size:1.7rem;margin:0 0 6px}\n" +
+      "header.rep-header p.intro{color:var(--muted);font-size:.92rem;max-width:720px;margin:0}\n" +
       "main{max-width:1180px;margin:0 auto}\n" +
       "#topControls{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:20px 0 6px}\n" +
-      "button.vl-btn{font-family:var(--sans);font-size:.85rem;font-weight:700;padding:9px 18px;border-radius:8px;border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink);cursor:pointer}\n" +
-      "button.vl-btn.secondary{background:transparent;color:var(--accent-light);border-color:rgba(237,231,218,0.22)}\n" +
-      "button.vl-btn:hover{filter:brightness(1.12)}\n" +
-      "button.vl-btn:disabled{opacity:.45;cursor:not-allowed}\n" +
-      "button.vl-btn[aria-pressed=true]{background:var(--focus);color:#100F0D;border-color:var(--focus)}\n" +
+      ".vl-exports{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0 6px}\n" +
+      ".vl-exports .vl-lab{font-size:.84rem;font-weight:700;margin-right:4px}\n" +
+      "button.vl-btn{font-family:var(--sans);font-size:.85rem;font-weight:700;padding:9px 16px;min-height:40px;border-radius:8px;border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink);cursor:pointer}\n" +
+      "button.vl-btn.secondary{background:transparent;color:var(--link);border-color:var(--line)}\n" +
+      "button.vl-btn:hover{border-color:var(--accent)}\n" +
+      "button.vl-btn:disabled{opacity:.55;cursor:not-allowed}\n" +
+      "button.vl-btn[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}\n" +
       "label.chk{font-size:.86rem;display:inline-flex;align-items:center;gap:7px;color:var(--muted)}\n" +
-      "details.vl-drop{border:1px solid var(--line-soft);border-radius:8px;margin-top:12px;background:var(--surface-raised)}\n" +
+      "details.vl-drop{border:1px solid var(--line-soft);border-radius:8px;margin-top:12px;background:var(--surface)}\n" +
       "details.vl-drop>summary{cursor:pointer;padding:12px 16px;font-size:.86rem;font-weight:700;list-style:none;display:flex;align-items:center;gap:8px}\n" +
       "details>summary::-webkit-details-marker{display:none}\n" +
-      "details.vl-drop>summary::before{content:\"\\25B8\";color:var(--accent-light)}\n" +
-      "details.vl-drop[open]>summary::before{content:\"\\25BE\"}\n" +
+      "details.vl-drop>summary::before{content:'\\25B8';color:var(--link)}\n" +
+      "details.vl-drop[open]>summary::before{content:'\\25BE'}\n" +
       ".vl-drop-body{padding:12px 16px 16px;font-size:.86rem;color:var(--muted);border-top:1px solid var(--line-soft)}\n" +
       ".vl-drop-body p{margin:8px 0}\n" +
       ".vl-drop-body ul,.vl-drop-body ol{padding-left:22px;margin:8px 0}\n" +
       ".vl-drop-body li{margin-bottom:7px}\n" +
       ".vl-drop-body strong{color:var(--ink)}\n" +
       "table{border-collapse:collapse;width:100%;margin-top:18px}\n" +
-      "caption{font-family:var(--serif);font-weight:700;text-align:left;margin:0 0 10px;font-size:1rem}\n" +
+      "caption{font-family:var(--serif);font-weight:600;text-align:left;margin:0 0 10px;font-size:1.05rem}\n" +
       "th,td{padding:10px;border:1px solid var(--line);vertical-align:top;text-align:left;font-size:.85rem}\n" +
-      "th{background:#4E6C3B;color:#F4EFE2;font-family:var(--serif);font-size:.9rem}\n" +
+      "th{background:var(--head);color:var(--head-ink);font-weight:600}\n" +
       "tr.err{background:var(--err-bg)}\n" +
       "tr.warn{background:var(--warn-bg)}\n" +
       ".sev{font-weight:700;white-space:nowrap}\n" +
@@ -53,16 +66,16 @@
       "textarea{width:100%;margin:6px 0;background:var(--bg);color:var(--ink);border:1px solid var(--line);font-family:var(--mono);font-size:.76rem;padding:6px;border-radius:4px}\n" +
       ".snippet{background:var(--surface);border:1px solid var(--line-soft);padding:8px;margin-top:6px;border-radius:6px}\n" +
       ".snippet label{font-weight:700;font-size:.75rem;display:block;margin-bottom:2px}\n" +
-      "footer.rep-footer{max-width:1180px;margin:40px auto 0;padding:18px 0 0;text-align:center;font-size:.78rem;color:var(--muted);border-top:1px solid var(--line-soft);line-height:1.9}\n" +
-      "footer.rep-footer a{color:var(--accent-light)}\n" +
-      "#exportStatus{margin-top:8px;font-size:.84rem;color:var(--focus);font-weight:600}\n" +
+      "footer.rep-footer{max-width:1180px;margin:40px auto 0;padding:18px 0 0;font-size:.78rem;color:var(--muted);border-top:1px solid var(--line-soft);line-height:1.9}\n" +
+      "#exportStatus{margin-top:8px;font-size:.86rem;color:var(--ink);font-weight:600;min-height:1.4em}\n" +
       "@media print{\n" +
       "body{background:#fff;color:#000;max-width:100%;padding:0}\n" +
-      ".no-print,#topControls,button{display:none!important}\n" +
+      ".no-print,#topControls,.vl-exports,button{display:none!important}\n" +
       "details.vl-drop{display:none!important}\n" +
-      "th{background:#5A7D46!important;color:#fff!important}\n" +
+      "th{background:#3F5A32!important;color:#fff!important}\n" +
       "tr.err{background:#F7E0DC!important}\n" +
       "tr.warn{background:#F9EFD9!important}\n" +
+      ".sev.err{color:#7A2E24}.sev.warn{color:#6B4A12}.sev.ok{color:#33511F}\n" +
       "a{color:#000;text-decoration:underline}\n" +
       "code{color:#000;background:#f4f0ec;border-color:#bbb}\n" +
       "tr{page-break-inside:avoid}\n" +
@@ -170,7 +183,7 @@
       "      excelBtn.disabled = true;\n" +
       "      excelBtn.textContent = 'Generating\\u2026';\n" +
       "      say('Generating the Excel file\\u2026');\n" +
-      "      loadScript('https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js')\n" +
+      "      loadScript('https://toolkit.vesperlab.dev/assets/vendor/exceljs-4.4.0.min.js')\n" +
       "        .then(function () { return buildExcel(); })\n" +
       "        .then(function () { say('Excel file downloaded.'); })\n" +
       "        .catch(function (err) { say('Excel export failed: ' + err.message); })\n" +
@@ -184,7 +197,7 @@
       "    var ws = wb.addWorksheet(CFG.sheetName || 'Results', { views: [{ showGridLines: false, state: 'frozen', ySplit: 4 }] });\n\n" +
       "    var cols = [{ name: 'Status', width: 14 }].concat(CFG.columns.map(function (c) { return { name: c.name, width: c.width || 30 }; }));\n" +
       "    ws.columns = cols.map(function (c) { return { width: c.width }; });\n\n" +
-      "    ws.getCell('B1').value = { text: 'Vesper Lab \\u2013 ' + CFG.title, hyperlink: 'https://vesperlab.dev/' };\n" +
+      "    ws.getCell('B1').value = { text: 'Vesper Lab: ' + CFG.title, hyperlink: 'https://vesperlab.dev/' };\n" +
       "    ws.getCell('B1').style = { font: { name: 'Noto Serif', size: 16, bold: true, color: { argb: 'FF3F5A32' } }, alignment: { vertical: 'middle' } };\n" +
       "    ws.getRow(1).height = 30;\n" +
       "    ws.getCell('B2').value = CFG.intro;\n" +
@@ -246,7 +259,7 @@
       "      wordBtn.disabled = true;\n" +
       "      wordBtn.textContent = 'Generating\\u2026';\n" +
       "      say('Generating the Word document\\u2026');\n" +
-      "      loadScript('https://cdn.jsdelivr.net/npm/docx@9.7.1/dist/index.iife.js')\n" +
+      "      loadScript('https://toolkit.vesperlab.dev/assets/vendor/docx-9.7.1.iife.js')\n" +
       "        .then(function () { return buildWord(); })\n" +
       "        .then(function () { say('Word document downloaded.'); })\n" +
       "        .catch(function (err) { say('Word export failed: ' + err.message); })\n" +
@@ -297,7 +310,7 @@
       "    var children = [];\n" +
       "    children.push(new d.Paragraph({\n" +
       "      heading: d.HeadingLevel.HEADING_1,\n" +
-      "      children: [new d.ExternalHyperlink({ children: [txt('Vesper Lab \\u2013 ' + CFG.title, { color: '3F5A32' })], link: 'https://vesperlab.dev/' })]\n" +
+      "      children: [new d.ExternalHyperlink({ children: [txt('Vesper Lab: ' + CFG.title, { color: '3F5A32' })], link: 'https://vesperlab.dev/' })]\n" +
       "    }));\n" +
       "    children.push(new d.Paragraph({ children: [txt(CFG.intro)] }));\n" +
       "    if (CFG.pageUrl) { children.push(new d.Paragraph({ children: [txt('Page scanned: ' + CFG.pageUrl)] })); }\n" +
@@ -310,7 +323,7 @@
       "    children.push(new d.Paragraph({ text: '' }));\n" +
       "    children.push(new d.Paragraph({ children: [txt('Report generated with the Vesper Lab bookmarklets.')] }));\n\n" +
       "    var doc = new d.Document({\n" +
-      "      title: 'Vesper Lab \\u2013 ' + CFG.title,\n" +
+      "      title: 'Vesper Lab: ' + CFG.title,\n" +
       "      creator: 'Vesper Lab',\n" +
       "      description: CFG.intro,\n" +
       "      styles: { default: { document: { run: { font: 'Calibri', size: 21, language: { value: 'en-CA' } } } } },\n" +
@@ -320,99 +333,44 @@
       "      download(blob, 'vesperlab-' + CFG.slug + '-' + stamp() + '.docx');\n" +
       "    });\n" +
       "  }\n\n" +
-      "  /* ---------------- copy as axe-core-shaped JSON, for Vesper Auditor ---------------- */\n" +
-      "  function fallbackCopy(text, done, fail) {\n" +
-      "    try {\n" +
-      "      var ta = document.createElement('textarea');\n" +
-      "      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';\n" +
-      "      document.body.appendChild(ta); ta.focus(); ta.select();\n" +
-      "      var ok = document.execCommand('copy');\n" +
-      "      document.body.removeChild(ta);\n" +
-      "      if (ok) { done(); } else { fail(); }\n" +
-      "    } catch (e) { fail(); }\n" +
-      "  }\n\n" +
-      "  var jsonBtn = document.getElementById('jsonBtn');\n" +
-      "  if (jsonBtn) {\n" +
-      "    jsonBtn.addEventListener('click', function () {\n" +
-      "      var byRule = {};\n" +
-      "      CFG.rows.forEach(function (row) {\n" +
-      "        (row.tags || []).forEach(function (t) {\n" +
-      "          if (!byRule[t.id]) { byRule[t.id] = { id: t.id, impact: t.impact, description: t.description, help: t.help, helpUrl: t.helpUrl, tags: t.wcag ? ['wcag' + t.wcag.replace(/\./g, '')] : [], nodes: [] }; }\n" +
-      "          byRule[t.id].nodes.push({ html: row.snippet || '', target: row.target ? [row.target] : [], failureSummary: 'Fix the following:\\n  ' + t.msg });\n" +
-      "        });\n" +
-      "      });\n" +
-      "      var violations = Object.keys(byRule).map(function (k) { return byRule[k]; });\n" +
-      "      var payload = { violations: violations, passes: [], url: CFG.pageUrl, timestamp: new Date().toISOString() };\n" +
-      "      var text = JSON.stringify(payload);\n" +
-      "      var done = function () { say('JSON copied. Paste it into Auditor the same way as an AC Scan result.'); };\n" +
-      "      var fail = function () { say('Copy failed. Open the browser console and copy the result of copy(text) manually.'); };\n" +
-      "      if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(text).then(done, function () { fallbackCopy(text, done, fail); }); }\n" +
-      "      else { fallbackCopy(text, done, fail); }\n" +
-      "    });\n" +
-      "  }\n" +
       "})();\n";
 
 
-    // --- « Create as appendix » : tourne dans la page du rapport. Télécharge une version statique
-    // du rapport (sans boutons, sans scripts, sans « Locate ») à joindre à un audit dans Vesper
-    // Auditor, avec un bandeau qui dit de quel outil du Toolkit elle vient. ---
+    // --- Exports d'annexe : tournent dans la page du rapport. Utilisent le noyau commun (window.VA,
+    // injecté plus bas) et l'objet annexe embarqué dans vl-data. Rien n'est envoyé nulle part. ---
     var VL_ANNEX_JS = '(' + function () {
-      var btn = document.getElementById('annexBtn');
-      if (!btn) return;
       var CFG = JSON.parse(document.getElementById('vl-data').textContent);
+      var A = CFG.annex;
+      var VA = window.VA;
       var status = document.getElementById('exportStatus');
-      function esc(s) {
-        return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
-          return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
-        });
+      function say(msg) { if (status) { status.textContent = msg || ''; } }
+      function host() {
+        try { return new URL(CFG.pageUrl).hostname.replace(/[^a-z0-9.-]/gi, '-'); } catch (e) { return 'page'; }
       }
-      btn.addEventListener('click', function () {
-        var doc = document.documentElement.cloneNode(true);
-        // Le code de chaque ligne vit dans la colonne Actions, retirée plus bas : on le déplace
-        // d'abord dans la dernière cellule de données, sous forme d'un bloc repliable sans script.
-        Array.prototype.forEach.call(doc.querySelectorAll('tbody tr'), function (tr) {
-          var area = tr.querySelector('.snippet textarea');
-          if (!area) return;
-          var cells = tr.querySelectorAll('td:not(.no-print)');
-          var last = cells[cells.length - 1];
-          if (!last) return;
-          var det = doc.ownerDocument.createElement('details');
-          det.className = 'vl-snip';
-          det.innerHTML = '<summary>Code snippet</summary><pre><code>' + esc(area.value || area.textContent) + '</code></pre>';
-          last.appendChild(det);
-        });
-        Array.prototype.forEach.call(doc.querySelectorAll('script,#topControls,#exportStatus,.vl-help,.no-print,link[rel="preconnect"]'), function (el) {
-          el.parentNode.removeChild(el);
-        });
-        var when = new Date();
-        var toolLink = esc(CFG.toolUrl);
-        var prov = '<p class="vl-prov">Generated by <a href="' + toolLink + '" target="_blank" rel="noopener">' + esc(CFG.title) +
-          '</a>, a bookmarklet from the <a href="https://toolkit.vesperlab.dev/" target="_blank" rel="noopener">Vesper Toolkit</a> ' +
-          '(free accessibility testing tools by Vesper Lab). Page scanned: <a href="' + esc(CFG.pageUrl) + '" target="_blank" rel="noopener">' +
-          esc(CFG.pageUrl) + '</a>, ' + esc(when.toISOString().slice(0, 10)) + '.</p>';
-        var intro = doc.querySelector('header.rep-header p.intro');
-        if (intro) intro.insertAdjacentHTML('afterend', prov);
-        var foot = doc.querySelector('footer.rep-footer');
-        if (foot) foot.insertAdjacentHTML('afterbegin', '<div>Appendix from ' + esc(CFG.title) + ', <a href="https://toolkit.vesperlab.dev/" target="_blank" rel="noopener">Vesper Toolkit</a></div>');
-        var head = doc.querySelector('head');
-        head.insertAdjacentHTML('beforeend',
-          '<meta name="generator" content="Vesper Toolkit, ' + esc(CFG.title) + '">' +
-          '<meta name="vesper-tool" content="' + esc(CFG.toolSlug) + '">' +
-          '<style>.vl-prov{max-width:760px;margin:10px auto 0;font-size:.88rem;color:var(--muted)}' +
-          '.vl-snip{margin-top:8px}.vl-snip>summary{cursor:pointer;font-size:.78rem;font-weight:700}' +
-          '.vl-snip pre{margin:6px 0 0;white-space:pre-wrap;word-break:break-word;font-size:.76rem}</style>');
-        var html = '<!DOCTYPE html>\n' + doc.outerHTML;
-        var host = '';
-        try { host = new URL(CFG.pageUrl).hostname.replace(/[^a-z0-9.-]/gi, '-') + '-'; } catch (e) { host = ''; }
-        var url = URL.createObjectURL(new Blob([html], { type: 'text/html;charset=utf-8' }));
+      function fname(ext) {
+        return 'annexe-' + CFG.toolSlug + '-' + host() + '-' + new Date().toISOString().slice(0, 10) + ext;
+      }
+      function save(text, type, name) {
+        var url = URL.createObjectURL(new Blob([text], { type: type }));
         var a = document.createElement('a');
         a.href = url;
-        a.download = 'annexe-' + CFG.toolSlug + '-' + host + when.toISOString().slice(0, 10) + '.html';
+        a.download = name;
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
         setTimeout(function () { URL.revokeObjectURL(url); }, 10000);
-        if (status) status.textContent = 'Appendix file downloaded. Add it to your audit in Vesper Auditor (Annexes tab).';
+      }
+      function bind(id, fn) {
+        var b = document.getElementById(id);
+        if (b) { b.addEventListener('click', fn); }
+      }
+      bind('annexHtmlBtn', function () {
+        save(VA.toDocument(A), 'text/html;charset=utf-8', fname('.html'));
+        say('Appendix downloaded (HTML). Add it to your audit in Vesper Auditor, Annexes tab.');
+      });
+      bind('annexJsonBtn', function () {
+        save(JSON.stringify(A, null, 2), 'application/json', fname('.vesper-annexe.json'));
+        say('Appendix downloaded (JSON, vesper-annexe format).');
       });
     }.toString() + ')();';
 
@@ -441,9 +399,9 @@
     var VL_FIND_HELP =
       "<p>The <strong>Locate</strong> button highlights the element in the original tab and moves focus to it. If nothing visible happens, the element exists in the code but isn't displayed on screen. Common causes:</p>" +
       "<ul>" +
-      "<li><strong>Hidden by CSS</strong> (<code>display:none</code>, <code>visibility:hidden</code>, <code>opacity:0</code>, off-screen) &mdash; common for collapsed menus, inactive tabs, closed modal content</li>" +
+      "<li><strong>Hidden by CSS</strong> (<code>display:none</code>, <code>visibility:hidden</code>, <code>opacity:0</code>, off-screen), common for collapsed menus, inactive tabs, closed modal content</li>" +
       "<li><strong>In an unopened state</strong>: a closed accordion, an inactive tab panel, a collapsed nav drawer. Open the matching state on the page, then rerun the scan</li>" +
-      "<li><strong>Loaded afterward</strong> by JavaScript (lazy content, infinite scroll) &mdash; it may have disappeared since the scan</li>" +
+      "<li><strong>Loaded afterward</strong> by JavaScript (lazy content, infinite scroll): it may have disappeared since the scan</li>" +
       "<li><strong>Inside an iframe</strong>: the scan doesn't cross into iframes, but an element there can look visually similar</li>" +
       "</ul>" +
       "<p><strong>How to find it anyway:</strong></p>" +
@@ -499,6 +457,50 @@
       return parts.join(' > ');
     }
 
+    // Transforme la config d'un rapport (colonnes, lignes) en annexe « vesper-annexe » v1, le format
+    // commun aux outils du Toolkit. La langue de l'annexe est celle des libellés de l'outil (anglais) ;
+    // la langue de la page analysée est notée à part dans page.lang.
+    function vlBuildAnnex(CFG) {
+      var STATUS = { err: 'fail', warn: 'warn', ok: 'pass' };
+      var columns = [];
+      CFG.columns.forEach(function (c, i) {
+        if (CFG.thumbColumn === i) { return; }
+        columns.push({ id: 'c' + i, label: c.name, type: c.link ? 'url' : (c.code ? 'code' : 'text') });
+      });
+      columns.push({ id: 'wcag', label: 'WCAG', type: 'wcag' });
+      columns.push({ id: 'selector', label: 'Selector', type: 'code' });
+      columns.push({ id: 'html', label: 'HTML', type: 'code', collapse: true });
+      var rows = CFG.rows.map(function (row) {
+        var cells = {};
+        CFG.columns.forEach(function (c, i) {
+          if (CFG.thumbColumn === i) { return; }
+          var cell = row.cells[i] || {};
+          cells['c' + i] = c.link ? (cell.url || cell.t) : cell.t;
+        });
+        var sc = [];
+        (row.tags || []).forEach(function (t) { if (t.wcag && sc.indexOf(t.wcag) === -1) { sc.push(t.wcag); } });
+        cells.wcag = sc.join(', ');
+        cells.selector = row.target || '';
+        cells.html = row.snippet || '';
+        return { status: STATUS[row.sev] || 'info', cells: cells };
+      });
+      var count = function (sev) { return CFG.rows.filter(function (r) { return r.sev === sev; }).length; };
+      return VA.create({
+        lang: 'en',
+        tool: { slug: CFG.slug, name: CFG.title, url: CFG.toolUrl, build: '2026-12' },
+        page: { url: CFG.pageUrl, title: document.title, lang: document.documentElement.lang || '', scannedAt: new Date().toISOString() },
+        title: CFG.title + ': ' + location.hostname,
+        summary: [
+          { id: 'total', label: 'scanned', value: CFG.rows.length },
+          { id: 'fail', label: 'issues', value: count('err'), status: 'fail' },
+          { id: 'warn', label: 'to check', value: count('warn'), status: 'warn' },
+          { id: 'pass', label: 'OK', value: count('ok') }
+        ],
+        tables: [{ id: CFG.slug, title: CFG.caption, columns: columns, rows: rows }],
+        notes: []
+      });
+    }
+
     // Assembles CFG (title, columns, rows, extra disclosures...) into the full report HTML
     // and opens it in a new tab via window.open + document.write.
     function vlBuildReport(CFG) {
@@ -542,11 +544,12 @@
         drops += '<details class="vl-drop"><summary>' + dp.summary + '</summary><div class="vl-drop-body">' + dp.body + '</div></details>';
       });
 
+      CFG.annex = vlBuildAnnex(CFG);
+
       var s = '';
       s += '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">';
       s += '<meta name="viewport" content="width=device-width, initial-scale=1">';
-      s += '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>';
-      s += '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif:wght@400;600;700&family=Noto+Sans:wght@400;600;700&display=swap">';
+      s += '<meta name="color-scheme" content="dark light">';
       s += '<title>\uD83E\uDD87 ' + vlEsc(CFG.tabTitle || CFG.title) + '</title>';
       s += '<style>' + VL_CSS + '</style></head><body>';
 
@@ -561,10 +564,12 @@
       s += '<label class="chk"><input type="checkbox" id="showIssuesOnly"> Show only the items to check (' + issueCount + ')</label>';
       s += '<button type="button" class="vl-btn secondary" id="highlightAll" aria-pressed="false">Locate all</button>';
       s += '<button type="button" class="vl-btn secondary" id="printBtn">Print / PDF</button>';
-      s += '<button type="button" class="vl-btn secondary" id="excelBtn">Export to Excel</button>';
-      s += '<button type="button" class="vl-btn secondary" id="wordBtn">Export to Word</button>';
-      s += '<button type="button" class="vl-btn secondary" id="jsonBtn">Copy as JSON</button>';
-      s += '<button type="button" class="vl-btn secondary" id="annexBtn">Create as appendix</button>';
+      s += '</div>';
+      s += '<div class="vl-exports" role="group" aria-labelledby="vlExpLab"><span class="vl-lab" id="vlExpLab">Export</span>';
+      s += '<button type="button" class="vl-btn secondary" id="annexHtmlBtn">Appendix (HTML)</button>';
+      s += '<button type="button" class="vl-btn secondary" id="annexJsonBtn">Appendix (JSON, for Auditor)</button>';
+      s += '<button type="button" class="vl-btn secondary" id="wordBtn">Word</button>';
+      s += '<button type="button" class="vl-btn secondary" id="excelBtn">Excel</button>';
       s += '</div>';
       s += '<div id="exportStatus" role="status"></div>';
 
@@ -578,11 +583,12 @@
 
       s += '<footer class="rep-footer">';
       s += '<div>' + vlEsc(CFG.title) + '</div>';
-      s += '<div>Built by <a href="https://vesperlab.dev/" target="_blank" rel="noopener">Vesper Lab</a></div>';
+      s += '<div>Built by <a href="https://vesperlab.dev/" target="_blank" rel="noopener">Vesper Lab</a>. Open source: <a href="https://github.com/VesperLab-A11Y/Vesper-Toolkit" target="_blank" rel="noopener">Vesper Toolkit on GitHub <span class="vl-sr">(opens in a new tab)</span></a></div>';
       s += '<div>' + CFG.sourceLine + '</div>';
       s += '</footer>';
 
       s += '<script type="application/json" id="vl-data">' + JSON.stringify(CFG).split('<').join('\\u003c') + '<' + '/script>';
+      s += '<script>' + vesperAnnexeFactory.toString() + ';window.VA=vesperAnnexeFactory();<' + '/script>';
       s += '<script>' + VL_PAGE_JS + '<' + '/script>';
       s += '<script>' + VL_ANNEX_JS + '<' + '/script>';
       s += '</body></html>';
@@ -635,7 +641,7 @@
 
       function norm(s) { return (s || '').toLowerCase().replace(/[\u2019']/g, ' ').replace(/\s+/g, ' ').trim(); }
 
-      // These patterns match text ON THE AUDITED PAGE, which can be in any language —
+      // These patterns match text ON THE AUDITED PAGE, which can be in any language,
       // kept bilingual (FR/EN) on purpose, unlike the report's own UI strings above.
       var NEWWIN = /nouvelle fenetre|nouvel onglet|new window|new tab|opens in a new|s ouvre dans/i;
       var GENERIC = /^(cliquez ici|cliquer ici|ici|en savoir plus|lire la suite|voir plus|detail|details|plus d infos|plus d info|click here|read more|learn more|more|here|link)$/i;
@@ -654,7 +660,7 @@
       // Rule metadata for the "Copy as JSON" export (axe-core-shaped, for Vesper Auditor).
       // Where a real axe-core rule covers the same check, we reuse its id/impact so the JSON
       // is not just axe-shaped but actually matches what AC Scan would report. Vesper-only
-      // checks (no axe-core equivalent) get a "vesper-" id and a best-effort impact level \u2014
+      // checks (no axe-core equivalent) get a "vesper-" id and a best-effort impact level,
       // tell me if a level looks wrong once you see this on a real audit.
       var RULES = {
         noName: { id: 'link-name', impact: 'serious', description: 'Links must have discernible text', help: 'Ensure links have discernible text', helpUrl: 'https://dequeuniversity.com/rules/axe/4.10/link-name', wcag: '2.4.4' },
@@ -665,7 +671,7 @@
         dupName: { id: 'vesper-link-ambiguous-duplicate', impact: 'moderate', description: 'Same link text used for different destinations', help: 'Give links pointing to different destinations distinct accessible names', helpUrl: 'https://www.w3.org/WAI/WCAG22/Understanding/link-purpose-in-context.html', wcag: '2.4.4' }
       };
       // Pushes a note for the on-page report AND, when the note maps to a rule, a matching
-      // tag for the JSON export \u2014 single source of truth for the message text.
+      // tag for the JSON export, single source of truth for the message text.
       function note(notes, tags, key, msg) {
         notes.push(msg);
         if (RULES[key]) { tags.push({ id: RULES[key].id, impact: RULES[key].impact, description: RULES[key].description, help: RULES[key].help, helpUrl: RULES[key].helpUrl, wcag: RULES[key].wcag, msg: msg }); }

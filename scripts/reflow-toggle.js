@@ -105,8 +105,8 @@
       return btn;
     }
 
-    body.appendChild(presetButton('320px', 'mobile reflow — criterion 1.4.10', 320));
-    body.appendChild(presetButton('884px', 'foldable phone, open — approximate, varies by device', 884));
+    body.appendChild(presetButton('320px', 'mobile reflow, criterion 1.4.10', 320));
+    body.appendChild(presetButton('884px', 'foldable phone, open, approximate, varies by device', 884));
     body.appendChild(presetButton('1280px', '400% zoom equivalent', 1280));
 
     var customRow = document.createElement('div');

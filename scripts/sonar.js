@@ -29,7 +29,7 @@
   var bar = document.createElement('div');
   bar.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:12px;' +
     'padding:8px 10px;background:#191714;color:#EDE7DA;cursor:move;border-bottom:1px solid rgba(237,231,218,.16)';
-  bar.innerHTML = '<span style="font-weight:700;letter-spacing:.04em">SONAR &mdash; WCAG 2.2</span>';
+  bar.innerHTML = '<span style="font-weight:700;letter-spacing:.04em">SONAR: WCAG 2.2</span>';
 
   var closeBtn = document.createElement('button');
   closeBtn.type = 'button';

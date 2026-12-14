@@ -1,15 +1,43 @@
 // Headings
 // Ouvre un panneau listant la hiérarchie des titres (h1-h6) avec les sauts de niveau signalés,
 // et les landmarks ARIA/HTML5 de la page. Cliquer une entrée fait défiler jusqu'à l'élément et
-// le met brièvement en surbrillance. Le bouton « Export .txt » ouvre la liste brute dans un nouvel onglet.
+// le met brièvement en surbrillance. Deux boutons exportent une annexe (HTML ou JSON) pour Auditor.
 (function () {
   'use strict';
   try {
+    // Noyau commun des annexes (source unique : tools/annexe/annexe-core.js), inclus au build.
+//@include tools/annexe/annexe-core.js
+    var VA = vesperAnnexeFactory();
+
     // Si le panneau existe déjà, un second clic sur le favori le referme plutôt que d'en ouvrir un autre.
     var existing = document.getElementById('vl-outline-panel');
     if (existing) {
       existing.remove();
       return;
+    }
+
+    function esc(v) {
+      return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+      });
+    }
+
+    // Sélecteur CSS lisible pour retrouver l'élément (id unique, sinon chemin avec nth-of-type).
+    function selectorOf(el) {
+      var parts = [];
+      var node = el;
+      while (node && node.nodeType === 1 && node !== document.documentElement) {
+        if (node.id && document.querySelectorAll('#' + CSS.escape(node.id)).length === 1) {
+          parts.unshift('#' + CSS.escape(node.id));
+          break;
+        }
+        var part = node.tagName.toLowerCase();
+        var sibs = Array.prototype.filter.call(node.parentElement.children, function (c) { return c.tagName === node.tagName; });
+        if (sibs.length > 1) part += ':nth-of-type(' + (Array.prototype.indexOf.call(sibs, node) + 1) + ')';
+        parts.unshift(part);
+        node = node.parentElement;
+      }
+      return parts.join(' > ');
     }
 
     function text(el) {
@@ -83,13 +111,13 @@
     panel.setAttribute('role', 'dialog');
     panel.setAttribute('aria-label', 'Headings outline');
     panel.style.cssText = 'position:fixed;top:24px;right:24px;width:min(420px,92vw);height:min(640px,86vh);' +
-      'z-index:2147483647;background:#100F0D;border:1px solid #A6CA93;border-radius:12px;' +
+      'z-index:2147483647;background:oklch(0.145 0.008 150);border:1px solid oklch(0.83 0.055 128);border-radius:12px;' +
       'box-shadow:0 18px 48px rgba(0,0,0,.55);display:flex;flex-direction:column;overflow:hidden;' +
-      'font:14px/1.5 system-ui,Arial,sans-serif;color:#EDE7DA';
+      'font:14px/1.5 system-ui,Arial,sans-serif;color:oklch(0.93 0.018 85)';
 
     var bar = document.createElement('div');
     bar.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:12px;' +
-      'padding:8px 10px;background:#191714;border-bottom:1px solid rgba(237,231,218,.16)';
+      'padding:8px 10px;background:oklch(0.195 0.01 150);border-bottom:1px solid rgba(237,231,218,.16)';
     bar.innerHTML = '<span style="font-weight:700;letter-spacing:.04em">HEADINGS</span>';
 
     var closeBtn = document.createElement('button');
@@ -103,16 +131,8 @@
       document.removeEventListener('keydown', onKey);
     };
 
-    // Export .txt : les données brutes (titres + landmarks) dans un nouvel onglet, à garder en annexe.
-    var exportBtn = document.createElement('button');
-    exportBtn.type = 'button';
-    exportBtn.textContent = 'Export .txt';
-    exportBtn.style.cssText = 'background:transparent;border:1px solid #A6CA93;color:#A6CA93;' +
-      'border-radius:6px;padding:0 10px;height:28px;font:700 12px/1 system-ui,Arial,sans-serif;cursor:pointer';
-
     var barActions = document.createElement('div');
     barActions.style.cssText = 'display:flex;align-items:center;gap:8px';
-    barActions.appendChild(exportBtn);
     barActions.appendChild(closeBtn);
     bar.appendChild(barActions);
 
@@ -122,7 +142,7 @@
     function sectionTitle(str) {
       var h = document.createElement('div');
       h.style.cssText = 'font-size:.78rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;' +
-        'color:#A6CA93;margin:14px 0 6px';
+        'color:oklch(0.83 0.055 128);margin:14px 0 6px';
       h.textContent = str;
       return h;
     }
@@ -147,7 +167,7 @@
       btn.innerHTML = labelHtml;
       btn.style.cssText = 'display:block;width:100%;text-align:left;background:transparent;' +
         'border:1px solid rgba(237,231,218,.14);border-radius:6px;padding:7px 9px;margin-bottom:5px;' +
-        'font:13px/1.4 system-ui,Arial,sans-serif;color:' + (warn ? '#F0A9A2' : '#EDE7DA') + ';cursor:pointer';
+        'font:13px/1.4 system-ui,Arial,sans-serif;color:' + (warn ? '#F0A9A2' : 'oklch(0.93 0.018 85)') + ';cursor:pointer';
       btn.onclick = function () { flash(onClickEl); };
       return btn;
     }
@@ -169,7 +189,7 @@
     headingData.items.forEach(function (h) {
       var indent = (h.level - 1) * 14;
       var html = '<span style="opacity:.6">H' + h.level + '</span> ' +
-        '<span style="margin-left:' + indent + 'px">' + (h.skip ? '⚠ ' : '') + h.label + '</span>';
+        '<span style="margin-left:' + indent + 'px">' + (h.skip ? '⚠ ' : '') + esc(h.label) + '</span>';
       body.appendChild(makeRow(html, h.skip, h.el));
     });
 
@@ -182,47 +202,98 @@
       body.appendChild(noneL);
     }
     landmarks.forEach(function (lm) {
-      var html = '<span style="opacity:.6">' + lm.role + '</span> ' +
-        (lm.label ? '— “' + lm.label + '”' : (lm.ambiguous ? '⚠ no label (ambiguous with others of the same role)' : ''));
+      var html = '<span style="opacity:.6">' + esc(lm.role) + '</span> ' +
+        (lm.label ? '“' + esc(lm.label) + '”' : (lm.ambiguous ? '⚠ no label (ambiguous with others of the same role)' : ''));
       body.appendChild(makeRow(html, lm.ambiguous, lm.el));
     });
 
-    function buildExportText() {
-      var lines = [];
-      lines.push('Headings & landmarks — ' + location.href);
-      lines.push(new Date().toISOString());
-      lines.push(headingData.items.length + ' heading(s), ' + landmarks.length + ' landmark(s).');
-      if (!headingData.sawH1) lines.push('WARNING: no <h1> found on the page.');
-      lines.push('');
-      lines.push('HEADINGS');
-      if (headingData.items.length === 0) lines.push('(none)');
-      headingData.items.forEach(function (h) {
-        var pad = new Array(h.level).join('  ');
-        lines.push(pad + 'H' + h.level + ' ' + h.label + (h.skip ? '  [level skipped]' : ''));
+    // Annexe « vesper-annexe » v1 : deux tableaux, les titres et les landmarks.
+    function buildAnnex() {
+      var skips = headingData.items.filter(function (h) { return h.skip; }).length;
+      var ambiguous = landmarks.filter(function (l) { return l.ambiguous; }).length;
+      var hRows = headingData.items.map(function (h) {
+        var row = { cells: { level: 'H' + h.level, label: h.label, note: h.skip ? 'Level skipped' : '', selector: selectorOf(h.el) } };
+        if (h.skip) { row.status = 'warn'; }
+        return row;
       });
-      lines.push('');
-      lines.push('LANDMARKS');
-      if (landmarks.length === 0) lines.push('(none)');
-      landmarks.forEach(function (lm) {
-        lines.push(lm.role + (lm.label ? ' — "' + lm.label + '"' : '') +
-          (lm.ambiguous ? '  [no label, ambiguous with others of the same role]' : ''));
+      var lRows = landmarks.map(function (l) {
+        var row = { cells: { role: l.role, label: l.label, note: l.ambiguous ? 'No label, ambiguous with others of the same role' : '', selector: selectorOf(l.el) } };
+        if (l.ambiguous) { row.status = 'warn'; }
+        return row;
       });
-      return lines.join('\n');
+      var notes = [];
+      if (!headingData.sawH1) { notes.push('No h1 found on the page.'); }
+      return VA.create({
+        lang: 'en',
+        tool: { slug: 'headings-landmarks', name: 'Headings', url: 'https://toolkit.vesperlab.dev/#tool-headings', build: '2026-12' },
+        page: { url: location.href, title: document.title, lang: document.documentElement.lang || '', scannedAt: new Date().toISOString() },
+        title: 'Headings and landmarks: ' + location.hostname,
+        summary: [
+          { id: 'headings', label: 'headings', value: headingData.items.length },
+          { id: 'h1', label: 'h1 present', value: headingData.sawH1 ? 'yes' : 'no', status: headingData.sawH1 ? undefined : 'fail' },
+          { id: 'skips', label: 'skipped levels', value: skips, status: skips ? 'warn' : undefined },
+          { id: 'landmarks', label: 'landmarks', value: landmarks.length },
+          { id: 'ambiguous', label: 'ambiguous landmarks', value: ambiguous, status: ambiguous ? 'warn' : undefined }
+        ],
+        tables: [
+          { id: 'headings', title: 'Headings (' + headingData.items.length + ')', columns: [
+            { id: 'level', label: 'Level', type: 'text' },
+            { id: 'label', label: 'Text', type: 'text' },
+            { id: 'note', label: 'Note', type: 'text' },
+            { id: 'selector', label: 'Selector', type: 'code' }
+          ], rows: hRows },
+          { id: 'landmarks', title: 'Landmarks (' + landmarks.length + ')', columns: [
+            { id: 'role', label: 'Role', type: 'text' },
+            { id: 'label', label: 'Label', type: 'text' },
+            { id: 'note', label: 'Note', type: 'text' },
+            { id: 'selector', label: 'Selector', type: 'code' }
+          ], rows: lRows }
+        ],
+        notes: notes
+      });
     }
 
-    exportBtn.onclick = function () {
-      var blob = new Blob(['\uFEFF' + buildExportText()], { type: 'text/plain;charset=utf-8' });
-      var url = URL.createObjectURL(blob);
-      var win = window.open(url, '_blank');
-      if (!win) {
-        alert('The window was blocked by the browser. Allow pop-ups for this site and try again.');
-      }
-      // Laisse le temps à l'onglet de charger le contenu avant de libérer l'URL mémoire.
-      setTimeout(function () { URL.revokeObjectURL(url); }, 30000);
-    };
+    function save(text, type, ext) {
+      var url = URL.createObjectURL(new Blob([text], { type: type }));
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = 'annexe-headings-landmarks-' + location.hostname.replace(/[^a-z0-9.-]/gi, '-') + '-' + new Date().toISOString().slice(0, 10) + ext;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function () { URL.revokeObjectURL(url); }, 10000);
+    }
+
+    var foot = document.createElement('div');
+    foot.style.cssText = 'padding:8px 12px;border-top:1px solid rgba(237,231,218,.16);background:oklch(0.195 0.01 150)';
+    var footBtns = document.createElement('div');
+    footBtns.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap';
+    var exportStatus = document.createElement('div');
+    exportStatus.setAttribute('role', 'status');
+    exportStatus.style.cssText = 'font-size:.8rem;color:oklch(0.93 0.018 85);margin-top:6px;min-height:1.2em';
+    function footBtn(label, fn) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = label;
+      b.style.cssText = 'background:transparent;border:1px solid oklch(0.83 0.055 128);color:oklch(0.83 0.055 128);' +
+        'border-radius:6px;padding:0 10px;height:28px;font:700 12px/1 system-ui,Arial,sans-serif;cursor:pointer';
+      b.onclick = fn;
+      footBtns.appendChild(b);
+    }
+    footBtn('Appendix (HTML)', function () {
+      save(VA.toDocument(buildAnnex()), 'text/html;charset=utf-8', '.html');
+      exportStatus.textContent = 'Appendix downloaded (HTML). Add it to your audit in Vesper Auditor, Annexes tab.';
+    });
+    footBtn('Appendix (JSON, for Auditor)', function () {
+      save(JSON.stringify(buildAnnex(), null, 2), 'application/json', '.vesper-annexe.json');
+      exportStatus.textContent = 'Appendix downloaded (JSON, vesper-annexe format).';
+    });
+    foot.appendChild(footBtns);
+    foot.appendChild(exportStatus);
 
     panel.appendChild(bar);
     panel.appendChild(body);
+    panel.appendChild(foot);
     document.body.appendChild(panel);
     closeBtn.focus();
 

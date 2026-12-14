@@ -41,6 +41,18 @@ const SLUGS = [
   'target-size'
 ];
 
+// Directive d'inclusion : une ligne « //@include chemin/relatif/depuis/la/racine.js » est remplacée
+// par le contenu du fichier AVANT la minification. C'est ainsi que le noyau commun des annexes
+// (tools/annexe/annexe-core.js) entre dans chaque bookmarklet qui produit une annexe, sans copie à
+// maintenir à la main : une seule source.
+function resolveIncludes(source) {
+  return source.replace(/^[ \t]*\/\/@include[ \t]+(\S+)[ \t]*$/gm, (_, rel) => {
+    const file = join(ROOT, rel);
+    if (!existsSync(file)) throw new Error(`@include introuvable : ${rel}`);
+    return readFileSync(file, 'utf8');
+  });
+}
+
 function minify(source) {
   const lines = source.split('\n');
   const kept = [];
@@ -65,11 +77,11 @@ function escapeForHtmlAttr(s) {
 function buildHref(slug) {
   const path = join(SCRIPTS_DIR, `${slug}.js`);
   if (!existsSync(path)) {
-    console.log(`  — ${slug}: pas de scripts/${slug}.js pour l'instant, ignoré.`);
+    console.log(` , ${slug}: pas de scripts/${slug}.js pour l'instant, ignoré.`);
     return null;
   }
   const source = readFileSync(path, 'utf8');
-  const flat = minify(source);
+  const flat = minify(resolveIncludes(source));
   return escapeForHtmlAttr(`javascript:${flat}`);
 }
 
@@ -85,7 +97,7 @@ function main() {
       `(<a[^>]*data-bookmarklet="${slug}"[^>]*?)href="[^"]*"`
     );
     if (!pattern.test(html)) {
-      console.log(`  — ${slug}: aucune balise data-bookmarklet="${slug}" trouvée dans index.html, ignoré.`);
+      console.log(` , ${slug}: aucune balise data-bookmarklet="${slug}" trouvée dans index.html, ignoré.`);
       continue;
     }
     html = html.replace(pattern, `$1href="${href}"`);
