@@ -6,6 +6,8 @@ Small, free accessibility-testing tools that live in your bookmarks bar. No
 extension, no account, no data leaving your browser. Built by
 [Vesper Lab](https://vesperlab.dev/).
 
+The Toolkit page is bilingual (FR, EN), the bookmarklets' results and appendices are proposed in english only for the time being.
+
 **[Get the bookmarklets →](https://toolkit.vesperlab.dev/)**
 
 ### What's here
@@ -151,6 +153,8 @@ Petits outils gratuits de test d'accessibilité, rangés dans la barre de
 favoris. Pas d'extension, pas de compte, aucune donnée qui sort du navigateur.
 Réalisés par [Vesper Lab](https://vesperlab.dev/).
 
+La page du Toolkit est bilingue (français, anglais). Les résultats des bookmarklets et appendix sont en anglais uniquement pour le moment. 
+
 **[Obtenir les bookmarklets →](https://toolkit.vesperlab.dev/)**
 
 ### Ce qu'il y a ici
@@ -204,31 +208,31 @@ couleur. Chaque annexe HTML renvoie vers ce dépôt. Le code partagé est dans
 
 ### Installation
 
-Ouvre la **[page d'installation](https://toolkit.vesperlab.dev/)** : elle a un
+Ouvrir la **[page d'installation](https://toolkit.vesperlab.dev/)** : elle a un
 bouton à glisser et une solution de repli **Presse-papiers** pour chaque outil,
 ainsi qu'un lien vers le code source pour le lire avant d'installer.
 
 **En glissant**
 
-1. Affiche la barre de favoris : `Cmd+Shift+B` (macOS) ou `Ctrl+Shift+B`
+1. Afficher la barre de favoris : `Cmd+Shift+B` (macOS) ou `Ctrl+Shift+B`
    (Windows/Linux).
-2. Glisse le bouton de l'outil voulu sur cette barre.
-3. Va sur la page à vérifier, puis clique le favori.
+2. Glisser le bouton de l'outil voulu sur cette barre.
+3. Aller sur la page à checker, puis cliquer le favori.
 
 **Sans glisser** (clavier, tremblement, ou simplement préférence)
 
-1. Appuie sur **Presse-papiers** à côté de l'outil voulu.
-2. Dans le gestionnaire de favoris du navigateur, crée un favori.
-3. Donne-lui un nom, colle le code copié dans le champ *URL*, enregistre.
+1. Appuiyer sur **Presse-papiers** à côté de l'outil voulu.
+2. Dans le gestionnaire de favoris du navigateur, créer un favori manuellement.
+3. Donner un nom, coller le code copié dans le champ *URL*, enregistrer.
 
-**Si rien ne se passe** : ouvre la console (`Cmd+Option+I` sur macOS,
+**Si rien ne se passe** : ouvrir la console (`Cmd+Option+I` sur macOS,
 `Ctrl+Shift+I` sur Windows) avant de cliquer. Un message *Content Security
 Policy* signifie que le site interdit l'exécution de scripts externes, et aucun
 bookmarklet ne peut contourner ça. Si un onglet de rapport ne s'ouvre pas,
-autorise les fenêtres surgissantes pour le site vérifié.
+autoriser les fenêtres surgissantes pour le site vérifié.
 
 **Sonar fait exception** : les autres outils tournent entièrement dans la page
-où tu es. Sonar ouvre un panneau qui charge `sonar.html` en HTTPS dans une
+où on est. Sonar ouvre un panneau qui charge `sonar.html` en HTTPS dans une
 iframe, donc il ne fonctionne pas sur une page servie en `file://` ou en HTTP
 simple.
 
@@ -255,8 +259,8 @@ Dépôt statique, servi tel quel par GitHub Pages, sans étape de build. Publié
 
 ### Modifier un bookmarklet
 
-Ne modifie jamais un lien `javascript:` de `index.html` à la main. Modifie la
-source lisible dans `scripts/<nom>.js`, puis régénère les liens :
+Ne jamais modifier un lien `javascript:` de `index.html` à la main. Il faut modifier la
+source lisible dans `scripts/<nom>.js`, puis régénèrer les liens :
 
 ```bash
 node tools/build-bookmarklets.mjs
@@ -264,7 +268,7 @@ node tools/build-bookmarklets.mjs
 
 Le script lit chaque fichier de `scripts/`, retire les commentaires, aplatit
 tout sur une ligne et écrit le résultat dans le lien
-`data-bookmarklet="<nom>"` correspondant. Commite le script et le `index.html`
+`data-bookmarklet="<nom>"` correspondant. Commiter le script et le `index.html`
 mis à jour ensemble. Deux règles dans `scripts/*.js` : un commentaire est toujours
 seul sur sa ligne, jamais après du code, et une chaîne ne passe jamais sur
 plusieurs lignes, car le minifieur du script de build est volontairement simple.
@@ -286,8 +290,7 @@ Critères basés sur [WCAG 2.2](https://www.w3.org/TR/WCAG22/).
 
 ### Contact
 
-Une barrière d'accessibilité, un bug ou une erreur de traduction ? Ouvre une
-issue ou écris à contact@vesperlab.dev.
+Une barrière d'accessibilité, un bug ou une erreur de traduction ? Vous pouvez le signaler ou écrire à contact@vesperlab.dev.
 
-Si mon travail t'est utile, tu peux
+Si mon travail vous est utile, vous pouvez
 [financer mon apport en caféine](https://buymeacoffee.com/vesperlab).
